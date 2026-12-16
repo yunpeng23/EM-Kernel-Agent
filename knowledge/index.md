@@ -10,6 +10,5 @@
 | 测量 | [默认协议](measurement_policy.json)、[实际口径](../docs/KERNEL_MEASUREMENT.md) | event/host 分离，任务配置和原始样本 |
 | 优化策略 | [电磁策略](strategies/EM_OPTIMIZATION.md) | CSR、stencil、Yee 的机制与待验证假设 |
 | 参考 | [电磁与数值来源](references/ELECTROMAGNETICS.md) | Yee、CSR 和项目独立 reference 的用途与限制 |
-| 参考 | [项目改造来源](../original_source_manifest.json) | 原始 ZIP 与文件哈希，未改写原 ZIP |
 
 原始实验保存在 runs，未经复核不把单次结果变成通用策略。硬件档案可按实际型号新增，不预填未知规格。

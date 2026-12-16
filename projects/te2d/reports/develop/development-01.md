@@ -27,7 +27,7 @@ complex64 / complex128 二维场，材料为匹配实数精度，返回相同 sh
 | --- | --- | --- | --- |
 | 正确性参考 | agent/reference.py::te2d | 文件 SHA-256 `0eaa8cc27599a1a14df727640178f262bec4413033c35b1060e9e2180eb53bf4` | 独立 CPU 循环，实际用于内置验证和 benchmark workload 对照 |
 | 物理 / 离散检查 | agent/validation.py | 同次 result.json 的 source_files | Fourier 或常量、材料损耗等适用检查；不等于完整求解器验证 |
-| 开发基础 | 原 ZIP 的 source_inventory 和审计工具 | original_source_manifest.json | 复用源码过滤、身份与基础审计；原框架未提供本项目电磁算子 |
+| 开发工具 | agent/source_inventory.py、tools/audit_workspace.py | 当前仓库 | 源码过滤、身份与基础审计 |
 | 数值 / API 文档 | knowledge/references/ELECTROMAGNETICS.md | 已列出实际来源及限制 | 参考 Yee、CSR 与 CUDA API；未执行 Meep 或 SciPy 交叉验证 |
 
 项目 reference/ 保存入口和来源说明，共用实际参考在 agent/，没有复制多个含糊版本。实际命令与 CPU 证据见下节；NVIDIA 编译器、设备和外部电磁求解器未在本机验证。

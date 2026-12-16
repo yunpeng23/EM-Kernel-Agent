@@ -1,7 +1,5 @@
 # 算子优化评审：<算子> / <方向> / <候选> / <run>
 
-> 以原 ZIP 同名完整模板为底稿，保留章节、字段、检查表与阶段提示词；改为单 agent 本地工作区，计时以当前项目协议为准。
-
 保存为 `projects/<项目>/candidates/candidate-XX/review-XX.md`，对应同候选的 `experiment-XX.md`；不放实验框架 results/。
 
 > 一次评审绑定具体候选和对照；组合版本单独审查。区分实测、静态判断和假设。

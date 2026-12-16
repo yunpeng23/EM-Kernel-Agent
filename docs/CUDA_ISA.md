@@ -1,6 +1,6 @@
 # NVIDIA 生成代码与 profiler 诊断
 
-本文替代原 G3 ISA 专项指南的通用诊断职责。原平台的工具、寄存器和实测案例不迁移为 NVIDIA 事实。当前 agent 没有自动 PTX/SASS 导出、Nsight Compute 调度或指标采集，以下是目标机器上的可选人工诊断。
+本文说明 NVIDIA 生成代码与性能诊断的使用条件及证据要求。当前 agent 没有自动 PTX/SASS 导出、Nsight Compute 调度或指标采集，以下是目标机器上的可选人工诊断。
 
 ## 1. 什么时候需要生成代码
 

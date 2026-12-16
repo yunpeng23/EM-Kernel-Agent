@@ -1,6 +1,6 @@
 # 完整阶段模板索引
 
-以用户提供 ZIP 中的同名完整模板为底稿，恢复 13 份 Markdown 和 4 份 JSON，保留章节、字段、表格、检查表和阶段启动提示词。排除原跨环境 handoff 模板，调整原 G3/内外网/队列设定，加入当前电磁和 NVIDIA 契约。逐文件来源与章节对照见 [恢复记录](../../docs/checks/template-restoration.json)。
+提供 13 份 Markdown 模板和 4 份 JSON，覆盖电磁算子的任务、分析、开发、实验、评审、讲解与发布。按实际阶段填写字段、表格和检查表，文末提示词用于启动对应工作。
 
 | 阶段 | 模板 | 主要内容 |
 | --- | --- | --- |
@@ -11,7 +11,7 @@
 | 基线分析 | [分析模板](analysis/optimization_analysis_template.md) | 实测性能、按需 ISA、Roofline、诊断、相似实现、假设排序及反证 |
 | 开发报告 | [开发交付](development/development_report_template.md) | 身份、语义、来源、分层接入、正确性与集成、性能、评审、发布 |
 | 候选方案 | [候选模板](optimization/candidate_template.md) | 父版本、主要机制、正确性条件、风险和实验入口 |
-| 方向记录 | [方向](optimization/direction_template.json)、[结果](optimization/direction_result_template.json) | 本地分析记录，不是恢复原任务队列或远端协议 |
+| 方向记录 | [方向](optimization/direction_template.json)、[结果](optimization/direction_result_template.json) | 记录候选方向、假设与实际结果 |
 | 优化实验 | [实验模板](optimization/optimization_experiment_template.md) | 身份、实际 diff、正确性、配对性能、噪声、结论和发布 |
 | 优化汇总 | [交付汇总](optimization/optimization_delivery_template.md) | 各候选与证据、推荐范围、文件清单、问题和实际决定 |
 | 开发评审 | [评审模板](review/development_review_template.md) | 契约和报告逐项检查、具体发现、复验、未知与真实人工决定 |

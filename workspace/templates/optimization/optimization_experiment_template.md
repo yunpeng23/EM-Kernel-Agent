@@ -1,7 +1,5 @@
 # 算子优化实验报告：<项目> / <方向 ID> / <run ID>
 
-> 以原 ZIP 同名完整模板为底稿，保留章节、字段、检查表与阶段提示词；改为单 agent 本地工作区，计时以当前项目协议为准。
-
 保存为 `projects/<项目>/candidates/candidate-XX/experiment-XX.md`，不放实验框架 results/。独立评审为 `candidates/candidate-XX/review-XX.md`。
 
 手工检查按阶段保存于 `runs/optimize/check-XX/`。当前 optimize CLI 自动写实际 `runs/<run>/`，报告引用实际路径，不改写既有运行。

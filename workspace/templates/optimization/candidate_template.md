@@ -1,7 +1,5 @@
 # 优化候选方案：<项目> / candidate-XX
 
-> 以原 ZIP 同名完整模板为底稿，保留章节、字段、检查表与阶段提示词；改为单 agent 本地工作区，计时以当前项目协议为准。
-
 优化源码目录必须与项目候选对应：candidate-01 → experiments/optimize-01；candidate-01+02+09 → experiments/optimize-01+02+09。组合编号升序去重，修订后缀 -r02 同步；记录实际组成身份及应用顺序，组合独立验证。命名及创建命令见 docs/DEVELOPMENT.md。
 
 优化实验报告使用项目 `candidates/candidate-XX/experiment-XX.md`，独立评审使用 `candidates/candidate-XX/review-XX.md`；源码在 experiments/，手工证据在 runs/optimize/，当前执行器证据在实际 runs/<run>/，不在框架 results/ 写 Agent 报告。

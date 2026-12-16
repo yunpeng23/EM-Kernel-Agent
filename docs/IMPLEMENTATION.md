@@ -1,14 +1,12 @@
 # 实现与验证记录
 
-日期：2026-12-16。直接改造原展开目录，原始 ZIP 保持不变。
+日期：2026-12-16。
 
-## 改造结果
+## 当前实现
 
-保留原项目顶层目录、按算子组织的分析/基线/候选/实验/参考/报告/运行区，以及阶段技能、模板和分类知识库。阶段技能属于同一个 agent。流程见 [WORKFLOW.md](WORKFLOW.md)。
+每个算子分别组织任务、分析、基线、候选、实验、参考、报告与运行证据。同一个 agent 按阶段执行开发、分析、优化、评审、讲解与发布，流程见 [WORKFLOW.md](WORKFLOW.md)。
 
-移除原任务队列、传输信封、内外网逻辑、邮件交接、MoE/RMSNorm 和 G3/HIP 专项。`tools/run_vector_add_demo.py` 改由电磁示例 `tools/run_em_demo.py` 替代；`tools/prepare_framework_workspace.py` 改为本地实验副本准备。
-
-复用原 `agent/source_inventory.py` 的源码过滤与身份机制、`tools/audit_workspace.py` 的基础审计。原文件哈希在 [来源清单](../original_source_manifest.json)。
+`tools/run_em_demo.py` 运行电磁示例，`tools/prepare_framework_workspace.py` 准备本地实验源码副本，`agent/source_inventory.py` 记录源码身份，`tools/audit_workspace.py` 执行基础审计。
 
 实现 NumPy/CUDA 后端、三类独立 reference、周期边界与物理解析检查、融合 CUDA 候选、launch 参数搜索、协作预算、运行锁、配对测量、结果推荐及源码快照。执行器不调用模型 API；当前编码助手实现和分析新机制。
 
@@ -32,20 +30,18 @@
 
 NVIDIA NVRTC 编译、真实设备正确性、性能和实际 GPU 空闲性尚未验证，具体型号待目标机器检测。C++ 算术代码曾在替换 CUDA 关键字与复数头后通过本机语法检查，这不是 CUDA 编译或设备测试。
 
-未执行包安装、真实求解器集成、FEM 装配、PML、完整时间推进、各向异性、反演、代码发布或人工采纳。内置工作负载采用归一化参数，当前 CLI 不导入用户矩阵或网格。
+未执行包安装、真实求解器集成、FEM 装配、PML、完整时间推进、各向异性、反演或人工采纳。源码已发布至 [GitHub 仓库](REPOSITORY.md)。内置工作负载采用归一化参数，当前 CLI 不导入用户矩阵或网格。
 
 自动 report 是执行记录，未完成独立逐文件代码评审；数值容差仅覆盖内置规模。时间预算在阶段与采样间检查，不提供抢占式硬超时。
 
-## 文档补充
+## 文档、模板与性能脚本
 
-参考用户提供的上级 README 表达方式，当前 README 直接列出完整目录树、用途表、阶段提示词，以及开发/优化两条流程。新增开发任务入口与开发模板，开发和优化的详细失败回路及验收边界见 WORKFLOW.md；本次没有修改 agent 运行时代码或既有运行结果。Git 发布状态独立记录于 REPOSITORY.md。
+README 列出目录树、用途表、阶段提示词与开发/优化流程。完整规范见 [文档导航](README.md)，Git 仓库与发布范围见 [REPOSITORY.md](REPOSITORY.md)。
 
-## 性能脚本与模板恢复
+每个算子提供 bench/benchmark.py，复用独立参考和配对计时；三类 CPU 脚本均已跑通，见 [bench-smoke.txt](checks/bench-smoke.txt)。
 
-每个算子已增加 bench/benchmark.py，复用独立参考和配对计时；三类 CPU 脚本均跑通，证据见 [bench-smoke.txt](checks/bench-smoke.txt)。README 的克隆同步流程节点已按用户要求删除，保留开发、优化与发布阶段。
+13 份 Markdown 模板和 4 份 JSON 覆盖任务、分析、开发、实验、评审、讲解与发布，见 [模板索引](../workspace/templates/README.md)。现有开发报告引用实际 CPU 证据，明确 GPU、独立代码评审和正式采纳的完成状态。
 
-已从原 ZIP 恢复 13 份完整 Markdown 模板与 4 份 JSON，排除交接模板；各 Markdown 原有章节均保留，见 [模板索引](../workspace/templates/README.md) 和 [逐文件对照](checks/template-restoration.json)。三份现有开发报告按完整八节补齐，只引用实际 CPU 证据，明确 GPU、独立代码评审和正式采纳未完成。
+## 历史证据定位
 
-## 项目目录改名
-
-项目现名与根目录为 EM-Kernel-Agent。检查摘要中的历史绝对路径保留原始日志字节，其中 fant-kernel-agent-release/ 对应当前 EM-Kernel-Agent/；原始 ZIP 文件名和来源清单中的原路径保持不变。运行源码身份未因目录改名改变。
+检查摘要中的绝对路径为运行时记录。工作区移动后，按 projects/<算子>/runs/<runID>/ 定位本机完整运行；Git 内选定样本位于 docs/checks/cpu-examples/。历史任务、结果和源码字节不改写。

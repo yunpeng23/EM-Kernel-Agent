@@ -1,6 +1,6 @@
 # EM-Kernel-Agent
 
-基于 fant-kernel-agent-release 改造的电磁算子优化项目。一个编码助手在当前工作区完成分析、开发、验证和优化，无内外网区分、远端控制器或交接阶段。先读 README.md 与 docs/WORKFLOW.md。开发读取 docs/DEVELOPMENT.md 和 kernel-develop 技能；优化读取 docs/OPTIMIZATION.md 和 em-optimize 技能。
+面向电磁算子开发与优化的单 agent 项目。一个编码助手在当前工作区完成分析、开发、验证和优化。先读 README.md 与 docs/WORKFLOW.md。开发读取 docs/DEVELOPMENT.md 和 kernel-develop 技能；优化读取 docs/OPTIMIZATION.md 和 em-optimize 技能。
 
 - 优先复用现有算子、库和工具。新增算子前检索 agent/ 与知识库；接入用户求解器时检索完整求解器。
 - 先固定方程符号、离散方式、网格、边界、单位、材料模型、dtype 和参考实现，再修改候选。禁止放宽容差、修改可信参考或删测试让候选通过。
@@ -12,8 +12,8 @@
 - 时间预算在阶段和采样之间检查，无法抢占正在执行的调用。未经隔离与资源约束，不执行任意第三方候选。
 - 每次运行保存独立源码快照、任务、环境、验证与原始测量；已完成 runs 不覆盖。源码运行期间变化则本次失效。同项目只允许一个活动控制端。
 - 脚本验证、独立代码评审、推荐、用户理解、人工批准、采纳和发布分别记录，不自动推断用户同意。
-- 知识库保留 hardware/、software/、strategies/、references/ 分类，入口 knowledge/index.md，格式 knowledge/FORMAT.md。策略结论绑定设备、工具链、workload、源码和证据；未知及假设显式标明。
+- 知识库分为 hardware/、software/、strategies/、references/ 四类，入口 knowledge/index.md，格式 knowledge/FORMAT.md。策略结论绑定设备、工具链、workload、源码和证据；未知及假设显式标明。
 - 算子性能脚本放 projects/<算子>/bench/，功能正确性测试放 tests/；计时与验证复用现有工具，原始样本仍放 runs/。
 - 只测试受影响算子与依赖。公共执行器或参考变化时扩大到受影响模块；不运行无关框架全量测试。
-- 环境放源码外，不主动安装大型 GPU 依赖。项目修改留在本目录。原始 ZIP 只读，身份见 original_source_manifest.json。
+- 环境放源码外，不主动安装大型 GPU 依赖。项目修改留在本目录。
 - Markdown 数学用 `$...$` 和 `$$...$$`。文档反映当前实现，不维护无实际事件的空报告。

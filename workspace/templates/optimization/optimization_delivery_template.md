@@ -1,7 +1,5 @@
 # 优化交付报告：<项目> / optimization-XX
 
-> 以原 ZIP 同名完整模板为底稿，保留章节、字段、检查表与阶段提示词；改为单 agent 本地工作区，计时以当前项目协议为准。
-
 保存为 `projects/<项目>/reports/optimize/optimization-XX.md`；本文件汇总本轮交付，不替代候选实验报告。
 
 ## 1. 交付范围与身份

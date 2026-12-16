@@ -1,6 +1,6 @@
 # EM-Kernel-Agent：电磁算子开发与自动优化
 
-基于 fant-kernel-agent-release 改造。一个编码助手在同一工作区依次完成**开发、分析、优化、评审、讲解与发布**，共用源码、环境和证据。知识库保持硬件、软件、策略、参考四类。没有内外网和交接操作，也不需要额外常驻模型服务。
+一个编码助手在同一工作区依次完成**开发、分析、优化、评审、讲解与发布**，共用源码、环境和证据。知识库分为硬件、软件、策略、参考四类。
 
 目标为 **NVIDIA CUDA**。当前提供复数 CSR SpMV、二维频域标量 TE、三维 Yee 电场单步更新，均有独立 CPU reference 与 NumPy 实现；CUDA 路径有 CuPy/cuSPARSE 基线和融合 kernel，支持 block size 参数搜索。契约见 [OPERATORS.md](knowledge/OPERATORS.md)。**本机 CPU 已验证，NVIDIA 编译与实测仍待目标机器执行。**
 
@@ -67,7 +67,7 @@ EM-Kernel-Agent/          项目根目录；命令在这里执行
 ├── AGENTS.md                      agent 总规则和阶段入口
 ├── README.md                      入门、流程、目录与常用指令
 ├── pyproject.toml                 Python 依赖、打包和 CLI 入口
-├── original_source_manifest.json  原项目来源及文件哈希
+├── original_source_manifest.json  源码来源清单及文件哈希
 ├── .agents/skills/                同一 agent 按阶段读取的操作说明
 │   ├── kernel-workflow/           识别开发 / 优化任务与续跑阶段
 │   ├── kernel-develop/            首版开发与功能修订
@@ -89,7 +89,7 @@ EM-Kernel-Agent/          项目根目录；命令在这里执行
 │   └── source_inventory.py       源码清单、缓存排除和身份
 ├── frameworks/                    本地框架或求解器接入入口
 │   └── configs/em-kernels.json    当前内置算子的布局说明
-├── knowledge/                     可复用知识，保留原分类设计
+├── knowledge/                     按硬件、软件、策略、参考分类的知识
 │   ├── hardware/                 NVIDIA 资源约束和设备档案
 │   ├── software/                 CUDA/CuPy、测量和排错
 │   ├── strategies/               优化机制、前提、收益与反例
@@ -154,7 +154,7 @@ EM-Kernel-Agent/          项目根目录；命令在这里执行
 | 开发 / 优化的汇总和评审        | `reports/develop/`、`reports/optimize/`；单次执行报告仍以 runs 为准 |
 | 跨机器可读的项目说明和检查摘要 | Git 中的任务、源码、文档和 `docs/checks/`                             |
 
-完整模板保留原 ZIP 的表格、检查表和启动提示词，按 [模板索引](workspace/templates/README.md) 使用；不是只有章节标题的简版。
+阶段模板包含字段、表格、检查表和启动提示词，按 [模板索引](workspace/templates/README.md) 使用。
 
 ## 阶段提示词
 
@@ -256,9 +256,7 @@ python -m agent list
 
 继续开发前读取对应任务和报告，核对当前 commit 与本机目标设备。提交之前查看 `git status`、`git diff` 和受影响检查结果；同步他人修改时先保存本地工作，不覆盖已有实验或历史运行。
 
-## 范围与来源
-
-保留原项目的目录、阶段说明与知识库设计，去除 MoE/RMSNorm、G3/HIP 专项和任务传输队列。原始 ZIP 在上级本机目录保留不变，来源身份见 [original_source_manifest.json](original_source_manifest.json)；新机器不需要原 ZIP 才能运行本项目。
+## 适用范围
 
 这是电磁 kernel 开发和优化起点，未实现完整 MT/RMT 正反演、FEM 装配、PML、完整 FDTD 推进、各向异性或预条件器。当前 CLI 使用归一化生成 workload，不直接导入真实矩阵或网格。正式地球物理问题接入前需补实际求解器、单位和物理验收。
 

@@ -32,7 +32,7 @@ Roofline 使用一致精度的运算量和一致存储层级的字节数。复�
 
 理论规格是参考上限，微基准是特定模式下的持续水平，当前算子是另一访问模式。三者条件未匹配时不能直接得出利用率。occupancy、寄存器数、静态 load 数或 profiler 单项指标不能独立证明主瓶颈。
 
-需要上限时见 [MICROBENCHMARK.md](MICROBENCHMARK.md)，需要生成代码时见 [CUDA_ISA.md](CUDA_ISA.md)。工具缺失就记录缺口，不捏造计数器或沿用原 G3 案例。
+需要上限时见 [MICROBENCHMARK.md](MICROBENCHMARK.md)，需要生成代码时见 [CUDA_ISA.md](CUDA_ISA.md)。工具缺失就记录缺口，不捏造计数器或实测结果。
 
 ## 4. 候选排序与反证
 

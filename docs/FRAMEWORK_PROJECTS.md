@@ -1,6 +1,6 @@
 # 本地框架与实验工作区
 
-保留 `frameworks/`、每算子项目、实验工作线与源码清单设计。实验是当前 agent 的本地可编辑副本，不涉及交接。当前真实运行代码位于 `agent/`，布局配置在 `frameworks/configs/em-kernels.json`。
+`frameworks/` 组织框架接入配置，每个算子项目分别管理实验工作线与源码清单。实验是当前 agent 的本地可编辑副本。当前真实运行代码位于 `agent/`，布局配置在 `frameworks/configs/em-kernels.json`。
 
 ## 1. 目录职责
 
@@ -28,7 +28,7 @@ projects/te2d/experiments/develop-01/
 └── source-manifest.json     起始来源、策略和逐文件 SHA256
 ```
 
-目标已存在直接失败，不覆盖、不自动递增编号；目标不能位于被复制源码之内。复制失败清理此次新目标。工具只复制，不构建、安装、注册、测试或创建 Git 提交。原来的 --project/--stage/--candidate 不是本工具参数。
+目标已存在直接失败，不覆盖、不自动递增编号；目标不能位于被复制源码之内。复制失败清理此次新目标。工具只复制，不构建、安装、注册、测试或创建 Git 提交。
 
 ## 3. 源码清单与修改后的身份
 

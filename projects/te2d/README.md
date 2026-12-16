@@ -1,6 +1,6 @@
 # te2d 算子项目
 
-单 agent 在此维护任务、分析、基线、候选、实验、参考、报告和运行证据，保留原项目按算子组织的目录结构。
+单 agent 在此维护任务、分析、基线、候选、实验、参考、报告和运行证据。
 
 - [开发任务](development-task.md)
 - [NVIDIA 优化任务](optimization-task.json)、[CPU 检查任务](optimization-task.cpu.json)、[任务说明](optimization-task.md)
