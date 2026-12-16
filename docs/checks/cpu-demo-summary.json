@@ -1,0 +1,26 @@
+[
+  {
+    "operator": "csr_spmv",
+    "source_identity": "ec2930ec49573c57e882c2fb538305dd6ddca15d439a387ca54456352e77fa1d",
+    "run_id": "20261216T141222Z-7d7135af",
+    "recommended": "segmented",
+    "original_local_path": "projects/csr_spmv/runs/20261216T141222Z-7d7135af/result.json",
+    "archived_result": "cpu-examples/csr_spmv/result.json"
+  },
+  {
+    "operator": "te2d",
+    "source_identity": "ec2930ec49573c57e882c2fb538305dd6ddca15d439a387ca54456352e77fa1d",
+    "run_id": "20261216T141222Z-e34301c4",
+    "recommended": "array_slices",
+    "original_local_path": "projects/te2d/runs/20261216T141222Z-e34301c4/result.json",
+    "archived_result": "cpu-examples/te2d/result.json"
+  },
+  {
+    "operator": "yee_e",
+    "source_identity": "ec2930ec49573c57e882c2fb538305dd6ddca15d439a387ca54456352e77fa1d",
+    "run_id": "20261216T141222Z-50a1708e",
+    "recommended": "array_slices",
+    "original_local_path": "projects/yee_e/runs/20261216T141222Z-50a1708e/result.json",
+    "archived_result": "cpu-examples/yee_e/result.json"
+  }
+]

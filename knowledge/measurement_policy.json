@@ -1,0 +1,15 @@
+{
+  "format": "em-measurement-policy-v1",
+  "cpu_metric": "host_sync_ms",
+  "cuda_metric": "device_event_ms",
+  "hardware_cycles": "not collected",
+  "warmup": 5,
+  "repeats": 9,
+  "batch": 10,
+  "paired_random_order": true,
+  "bootstrap_samples": 500,
+  "min_speedup": 1.05,
+  "max_regression": 0.05,
+  "time_budget": "cooperative; no preemption",
+  "application": "Tasks explicitly set effective settings; this knowledge file is not automatically merged."
+}

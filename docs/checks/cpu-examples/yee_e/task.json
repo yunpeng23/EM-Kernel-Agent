@@ -1,0 +1,32 @@
+{
+  "name": "yee_e",
+  "operator": "yee_e",
+  "backend": "numpy",
+  "dtype": "float32",
+  "cases": [
+    [
+      5,
+      7,
+      9
+    ],
+    [
+      9,
+      8,
+      7
+    ]
+  ],
+  "seed": 20261216,
+  "budget": {
+    "max_candidates": 5,
+    "max_seconds": 120
+  },
+  "measurement": {
+    "warmup": 2,
+    "repeats": 9,
+    "batch": 3
+  },
+  "acceptance": {
+    "min_speedup": 1.05,
+    "max_regression": 0.05
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "status": "inconclusive",
+  "reason": "尚未完成目标设备正确性与配对测量",
+  "evidence": [
+    "填写实际 run、原始样本和报告路径"
+  ],
+  "candidate_id": null,
+  "source_identity": null
+}

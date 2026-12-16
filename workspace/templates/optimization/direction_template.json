@@ -1,0 +1,8 @@
+{
+  "title": "电磁 stencil 融合",
+  "hypothesis": "减少临时数组和发射可能改善性能；需实际验证",
+  "priority": 0,
+  "parent_identity": "填写实际父版本",
+  "candidate_directory": "candidates/candidate-XX/",
+  "status": "proposed"
+}

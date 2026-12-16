@@ -1,0 +1,27 @@
+{
+  "source_identity": "ec2930ec49573c57e882c2fb538305dd6ddca15d439a387ca54456352e77fa1d",
+  "source_files": {
+    "__init__.py": "4f17d380d5e94439fc4dc77b9cbb5cf9cd8948004f7b8bdb92b42b9965c0a5a4",
+    "__main__.py": "4de1be7749d164b3725e2eecd437d999fd1a5837f0b5ae408f7d02804c5dd497",
+    "backends.py": "b326975c7aac19a50d8239737d10e754441c13bacbc71f3332a2107ecd8a8e26",
+    "cuda_kernels.cu": "b9c0362f4c33ac9f0755b9de14ca456780541adeb9110fd27444a6e0ad1d1df2",
+    "measurement.py": "9bb55fa357dabfedaec41ccd312358be4b0b8eb2cce5d7e99ed8714a41dfd1cb",
+    "operators.py": "ab07ae5b4afb69fd4425b09dd850a3fa3d1d26d4c291b390921a8856ace7e925",
+    "reference.py": "0eaa8cc27599a1a14df727640178f262bec4413033c35b1060e9e2180eb53bf4",
+    "source_inventory.py": "c88dba6f7400b7143852e84d4a6a7b51dfdc25f9938f8a58618e7cf3e72a6388",
+    "validation.py": "758dafa84ef0958930248e5787d2205d5fcad4b0a4af8b96a189669323c27b94",
+    "workflow.py": "1068682fb61849b4f184a04ffac903284f7f476214c65a247e7ba4bdbd2ceaa7",
+    "workloads.py": "2caaddb675c53c62456e139118e7c0b7a92835379495506c842c7891e521be8e"
+  },
+  "tests": {
+    "test_operators.py": "24bb9387093142f0c20e41e05c5cd6d7af1de0888d02919c21c98f10735de630",
+    "test_workflow.py": "7f27390ad79f1629fa5d19f918165fc025d33d4dfea530a5a4c72ecd4f961be3"
+  },
+  "tools": {
+    "audit_workspace.py": "9be7ed742d6764d14ee5f4618d33ddf806bf2b1b7a698784dbf0e9664eb30f8b",
+    "bench_operator.py": "f728b6e6c9ea2c46c06ae082ece4ec5995e858d2e24a15b381cfbaf67caed64f",
+    "prepare_framework_workspace.py": "9717220eb2555c0b1939f0e57ecc4ba2839f8d30298da93fc33090cab07a995b",
+    "run_em_demo.py": "9affa8f423524fe5902e007d313c3078a048c70501bd7fcb1325273e2ac91275"
+  },
+  "archive_unchanged": true
+}

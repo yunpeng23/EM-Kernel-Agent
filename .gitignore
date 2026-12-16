@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.venv/
+.conda/
+.cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+projects/*/runs/
+projects/*/.run.lock
+.DS_Store
+
+# Credentials and private environment configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json

@@ -1,0 +1,4 @@
+$ /Library/Developer/CommandLineTools/usr/bin/python3 -B -m agent doctor --backend cuda
+NVIDIA CUDA backend unavailable. Install matching CuPy on the NVIDIA machine; run doctor. No module named 'cupy'
+
+exit_code=2

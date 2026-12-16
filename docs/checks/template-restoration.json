@@ -1,0 +1,145 @@
+{
+  "source_archive": "fant-kernel-agent-release.zip",
+  "templates": [
+    {
+      "path": "analysis/optimization_analysis_template.md",
+      "original_sha256": "3fedc1b615ebf13a5400ebbffce45f706425a50f8ca4a49ede5a5bb463a8de64",
+      "original_chars": 3006,
+      "original_sections": 8,
+      "adapted_chars": 3141,
+      "adapted_sections": 8
+    },
+    {
+      "path": "development/development_report_template.md",
+      "original_sha256": "b740660d703533702fd603a21ee6d77183ad93cc5da968ba739703670bcb69a4",
+      "original_chars": 3687,
+      "original_sections": 9,
+      "adapted_chars": 3892,
+      "adapted_sections": 9
+    },
+    {
+      "path": "optimization/candidate_template.md",
+      "original_sha256": "0fbb7a9b351f27c585659cf3e470b08f787099215eb9394bc599264df95b2aee",
+      "original_chars": 1039,
+      "original_sections": 7,
+      "adapted_chars": 1133,
+      "adapted_sections": 7
+    },
+    {
+      "path": "optimization/direction_result_template.json",
+      "original_sha256": "7cb444db5ea49931362600e4a5377e39bf91c239fbd0f6c053851d9d83493f3d",
+      "original_chars": 125,
+      "original_sections": 0,
+      "adapted_chars": 160,
+      "adapted_sections": 0
+    },
+    {
+      "path": "optimization/direction_template.json",
+      "original_sha256": "4fc3b4d2d24d4eb08a52f9c4cabcad640af18c14c221fb186f500db58526ab99",
+      "original_chars": 116,
+      "original_sections": 0,
+      "adapted_chars": 198,
+      "adapted_sections": 0
+    },
+    {
+      "path": "optimization/optimization_delivery_template.md",
+      "original_sha256": "4bb56dc5539e9a534f72cc65551d68f40da812bd2184aadfc8597898bf2eb00f",
+      "original_chars": 896,
+      "original_sections": 6,
+      "adapted_chars": 944,
+      "adapted_sections": 6
+    },
+    {
+      "path": "optimization/optimization_experiment_template.md",
+      "original_sha256": "644b6a5c8586f38b0cb7874164fe01de4bf3e2a8c1de49e44bb1bf6039e3d54c",
+      "original_chars": 2964,
+      "original_sections": 7,
+      "adapted_chars": 3005,
+      "adapted_sections": 7
+    },
+    {
+      "path": "release/merge_request_template.md",
+      "original_sha256": "89d5c886363a5d7be25196fef686593c08ccdd54610826d74ba022cedde20dde",
+      "original_chars": 828,
+      "original_sections": 6,
+      "adapted_chars": 903,
+      "adapted_sections": 6
+    },
+    {
+      "path": "review/development_review_template.md",
+      "original_sha256": "3dca7af1ddfa5c674f07ee24dabab76e21594ad4e1fbdb348990d678851cbd9b",
+      "original_chars": 1255,
+      "original_sections": 6,
+      "adapted_chars": 1309,
+      "adapted_sections": 6
+    },
+    {
+      "path": "review/optimization_review_template.md",
+      "original_sha256": "02d9a7d18b772ea78cce75c8bccf7f44bed54c97af8c9f8b38334485652cb2c6",
+      "original_chars": 1465,
+      "original_sections": 7,
+      "adapted_chars": 1530,
+      "adapted_sections": 7
+    },
+    {
+      "path": "task_input/development-task.json",
+      "original_sha256": "47687067e3b923ff57b3637df425f8032810e12006f13206033a120a8101739d",
+      "original_chars": 679,
+      "original_sections": 0,
+      "adapted_chars": 827,
+      "adapted_sections": 0
+    },
+    {
+      "path": "task_input/development_task_template.md",
+      "original_sha256": "c7d5163a73d740aafeacbe30aa22075bcb583859676ae3cbb476ed74f3ce76e4",
+      "original_chars": 3358,
+      "original_sections": 9,
+      "adapted_chars": 3574,
+      "adapted_sections": 9
+    },
+    {
+      "path": "task_input/optimization-task.json",
+      "original_sha256": "bbbf9412eaf03cb5d385146a65b3683f4c3adb9021d9d7a43982e46406a47e3f",
+      "original_chars": 614,
+      "original_sections": 0,
+      "adapted_chars": 410,
+      "adapted_sections": 0
+    },
+    {
+      "path": "task_input/optimization_task_template.md",
+      "original_sha256": "b5158ed89a257bf25e5f67c25ed0a720e3b45cf45a57c84be41bbf2af13c40f9",
+      "original_chars": 3285,
+      "original_sections": 7,
+      "adapted_chars": 3269,
+      "adapted_sections": 7
+    },
+    {
+      "path": "teach/development_teach_template.md",
+      "original_sha256": "316e02a5a5c12c5248dd5ba3e069f62bbc8017ef33298c5be56f806bb6cc6bea",
+      "original_chars": 2811,
+      "original_sections": 7,
+      "adapted_chars": 2861,
+      "adapted_sections": 7
+    },
+    {
+      "path": "teach/optimization_teach_summary_template.md",
+      "original_sha256": "faacad7d0ba74125c161d8e7a21a2a7530c97015c852888187d4751b5c6640fe",
+      "original_chars": 357,
+      "original_sections": 3,
+      "adapted_chars": 425,
+      "adapted_sections": 3
+    },
+    {
+      "path": "teach/optimization_teach_template.md",
+      "original_sha256": "0d5087a21eb40550f709f21a0f7825309c5ee662c0c86848a585ee1aac9e9e0e",
+      "original_chars": 2108,
+      "original_sections": 7,
+      "adapted_chars": 2171,
+      "adapted_sections": 7
+    }
+  ],
+  "excluded": [
+    "optimization/optimization_handoff_template.md"
+  ],
+  "json_roles": "development planning record; optimization CLI config; direction records are data, not a queue"
+}

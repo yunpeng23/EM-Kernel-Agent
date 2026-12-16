@@ -1,0 +1,32 @@
+{
+  "name": "yee_e",
+  "operator": "yee_e",
+  "backend": "cuda",
+  "dtype": "float32",
+  "cases": [
+    [
+      17,
+      23,
+      31
+    ],
+    [
+      32,
+      40,
+      48
+    ]
+  ],
+  "seed": 20261216,
+  "budget": {
+    "max_candidates": 5,
+    "max_seconds": 600
+  },
+  "measurement": {
+    "warmup": 5,
+    "repeats": 9,
+    "batch": 10
+  },
+  "acceptance": {
+    "min_speedup": 1.05,
+    "max_regression": 0.05
+  }
+}

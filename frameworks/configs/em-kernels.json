@@ -1,0 +1,15 @@
+{
+  "name": "em-kernels",
+  "kind": "local",
+  "source": "agent",
+  "operators": [
+    "csr_spmv",
+    "te2d",
+    "yee_e"
+  ],
+  "backends": [
+    "numpy",
+    "cuda"
+  ],
+  "remote_execution": false
+}

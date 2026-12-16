@@ -1,0 +1,28 @@
+{
+  "name": "te2d",
+  "task_type": "develop",
+  "kind": "framework",
+  "task_book": "projects/te2d/development-task.md",
+  "source": {
+    "path": "agent",
+    "identity": "填写实际父版本 commit 或源码哈希"
+  },
+  "budget": {
+    "max_candidates": 4,
+    "max_checks": 8,
+    "max_seconds": 600,
+    "enforcement": "由当前 agent 记录开发预算；没有自动 develop 执行器"
+  },
+  "contract": {
+    "operation": "负离散 Laplacian 加复数材料质量项，精确定义见知识契约",
+    "physics": "填写时间符号、单位、材料、网格离散和边界",
+    "inputs": "填写 shape、dtype、布局、设备和限制",
+    "outputs": "填写返回值、别名、输入不变性与错误行为",
+    "reference": "填写独立参考、来源、版本和实际用途",
+    "precision": "填写有依据的容差与适用规模",
+    "target": "NVIDIA，具体型号和环境待实际核对",
+    "acceptance": "构建、独立参考、物理与边界、实际调用和必要回归；首版性能只记录，不要求必须加速"
+  },
+  "format": "em-development-planning-v1",
+  "role": "Coding-agent planning record; not a develop CLI or optimize input"
+}
