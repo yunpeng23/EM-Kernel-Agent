@@ -1,6 +1,6 @@
 # 算子优化
 
-优化从已有正确实现出发，保持契约，在明确设备和 workload 上验证性能收益。完整流程与失败回路见 [WORKFLOW.md](WORKFLOW.md) 第 3 节，测量协议见 [KERNEL_MEASUREMENT.md](KERNEL_MEASUREMENT.md)。
+优化从已发布的正确版本出发，保持契约，在明确设备和 workload 上验证性能收益。完整流程在开发版本发布后进入本阶段；已有正确发布版本可直接作为优化起点。完整流程与失败回路见 [WORKFLOW.md](WORKFLOW.md) 第 3 节，测量协议见 [KERNEL_MEASUREMENT.md](KERNEL_MEASUREMENT.md)。
 
 入口为 projects/<算子>/optimization-task.md；optimization-task.json 是 NVIDIA 执行配置，optimization-task.cpu.json 是 CPU 检查配置。固定基线、参考、源码、实际调用、dtype、边界、参数、计时范围、预算和验收。基线无效时返回开发，不在错误基线上判定收益。
 
