@@ -21,7 +21,7 @@ python tools/prepare_framework_workspace.py --help
 python -m agent doctor --backend numpy
 ```
 
-Python/依赖要求见根 README。记录实际测试数量、跳过项和退出码，不把文档旧数量当本次结果。语法审计与 CPU 通过不等于 CUDA 编译、物理验收或性能验证。
+Python/依赖要求见 [RUNNING.md](RUNNING.md)。记录实际测试数量、跳过项和退出码，不把文档旧数量当本次结果。语法审计与 CPU 通过不等于 CUDA 编译、物理验收或性能验证。
 
 ## 3. NVIDIA 目标机器检查
 

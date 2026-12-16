@@ -50,7 +50,7 @@ python -m agent doctor --backend numpy
 python -m agent doctor --backend cuda
 ```
 
-环境、包缓存和编译缓存放源码外；不直接复制别台机器的虚拟环境、动态库或 GPU 二进制。不假定 Conda/uv 已安装，不删除活动环境。依赖说明见根 README 和 `pyproject.toml`。
+环境、包缓存和编译缓存放源码外；不直接复制别台机器的虚拟环境、动态库或 GPU 二进制。不假定 Conda/uv 已安装，不删除活动环境。依赖说明见 [RUNNING.md](RUNNING.md) 和 `pyproject.toml`。
 
 CUDA 请求失败必须明确失败，不能回退 CPU 后记为 GPU 验证。逻辑设备编号需核对物理型号、BDF、可见性和占用。`doctor` 不保证独占。
 

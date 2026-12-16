@@ -6,7 +6,7 @@
       "original_sha256": "edc32728c55e7605855ce58b40f6a299868a7a2e00ebbd9f5e64f967a46adbfd",
       "original_characters": 9080,
       "adapted": "docs/DEVELOPMENT.md",
-      "adapted_characters": 3382,
+      "adapted_characters": 3399,
       "decision": "retain applicable responsibilities; adapt to local single-agent implementation",
       "removed_scope": "network roles, transfer/queue protocols, obsolete tool arguments and platform-specific assumptions"
     },
@@ -69,7 +69,7 @@
       "original_sha256": "9f049efb2990d537f6873919a96f5a09f374638dad7eb8266832597f5dc2b759",
       "original_characters": 2086,
       "adapted": "docs/SERVER_UPDATE.md",
-      "adapted_characters": 1715,
+      "adapted_characters": 1732,
       "decision": "retain applicable responsibilities; adapt to local single-agent implementation",
       "removed_scope": "network roles, transfer/queue protocols, obsolete tool arguments and platform-specific assumptions"
     },

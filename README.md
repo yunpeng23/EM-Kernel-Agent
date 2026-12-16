@@ -4,7 +4,18 @@
 
 目标为 **NVIDIA CUDA**。当前提供复数 CSR SpMV、二维频域标量 TE、三维 Yee 电场单步更新，均有独立 CPU reference 与 NumPy 实现；CUDA 路径有 CuPy/cuSPARSE 基线和融合 kernel，支持 block size 参数搜索。契约见 [OPERATORS.md](knowledge/OPERATORS.md)。**本机 CPU 已验证，NVIDIA 编译与实测仍待目标机器执行。**
 
-## 从这里开始
+## 快速开始
+
+获取项目：
+
+```bash
+git clone https://github.com/yunpeng23/EM-Kernel-Agent.git
+cd EM-Kernel-Agent
+```
+
+准备运行环境后，在项目根目录启动编码助手，读取 `AGENTS.md`，根据任务进入开发或优化阶段。环境安装、CPU 检查和 NVIDIA 运行命令见 [环境与运行指南](docs/RUNNING.md)。
+
+## 使用方式
 
 1. 在包含本 README 和 AGENTS.md 的目录启动编码助手，先读取项目规则和 [完整工作流](docs/WORKFLOW.md)。
 2. **开发新算子或修改功能**：使用 `projects/<算子>/development-task.md`，先核对契约、参考和验收，再实现与验证。
@@ -16,145 +27,109 @@
 | 开发新算子     | 开发任务 → 复用与接口设计 → 实现 → 构建 / 正确性 / 集成 → 开发评审 → 讲解 → 按授权发布        |
 | 优化已有实现   | 优化任务和固定基线 → 瓶颈分析 → 候选 → 正确性与配对实验 → 优化评审 → 讲解 / 推荐 → 按授权发布 |
 | 开发后继续优化 | 开发验证形成具体版本 → 在任务授权内建立优化任务；正式采纳的基线绑定实际发布身份                    |
-| 另一机器继续   | 克隆仓库 → 准备本机环境和设备 → 读取任务及已有证据 → 从未完成阶段续跑                            |
 
 ## 工作流程
 
 ```mermaid
-flowchart TB
-    U["用户目标、任务范围与预算"] --> TYPE{"开发还是优化？"}
-    subgraph DEV["开发：得到正确、可调用的实现"]
-        D1["开发任务书与电磁契约"] --> D2["检索已有实现与参考<br/>设计接口和数据流"]
-        D2 --> D3["开发工作线：实现与接入"]
-        D3 --> D4["构建、独立参考、物理和边界检查<br/>目标设备与真实调用验证"]
-        D4 --> D5{"验收范围是否通过？"}
-        D5 -->|失败并修复| D3
-        D5 -->|缺少环境证据| DW["记录待验证项与恢复点"]
-        D5 -->|通过| D6["独立开发评审与修订复验"]
-        D6 --> D7["开发讲解、结果记录与具体版本"]
+%%{init: {"layout": "dagre", "flowchart": {"defaultRenderer": "dagre-wrapper"}}}%%
+flowchart LR
+    subgraph MAIN["开发与优化"]
+        direction TB
+        U["用户目标、任务范围与预算"] --> TYPE{"开发还是优化？"}
+        subgraph OPT["优化：保持契约，取得可信收益"]
+            direction TB
+            O1["优化任务与固定基线<br/>workload、设备与预算"]
+            O2["基线验证与数据流分析<br/>瓶颈假设和反证"]
+            O3["优化候选<br/>单一机制与参数搜索"]
+            O4["正确性与配对测量<br/>bench 脚本、原始样本与波动"]
+            O5{"正确性、收益<br/>与退化是否合格？"}
+            O6["优化代码评审<br/>讲解机制与推荐理由"]
+            O7["汇总已有结果<br/>推荐候选或保留基线"]
+            O1 --> O2 --> O3 --> O4 --> O5
+            O5 -->|失败或无收益，预算内继续| O2
+            O5 -->|通过| O6 --> O7
+            O5 -->|预算停止| O7
+        end
+        subgraph DEV["开发：得到正确、可调用的实现"]
+            direction TB
+            D1["开发任务书<br/>方程、边界、接口与验收"]
+            D2["检索已有实现与参考<br/>设计接口和数据流"]
+            D3["开发工作线<br/>实现与框架接入"]
+            D4["构建与正确性检查<br/>独立参考、物理、边界与实际调用"]
+            D5{"本次开发验收<br/>是否通过？"}
+            D6["开发代码评审<br/>修订与受影响复验"]
+            D7["开发讲解与结果记录<br/>形成可追溯的正确版本"]
+            DW["记录待验证项<br/>条件具备后补验"]
+            D1 --> D2 --> D3 --> D4 --> D5
+            D5 -->|失败，修复| D3
+            D5 -->|缺少环境证据| DW
+            DW -->|补验| D4
+            D5 -->|通过| D6 --> D7
+        end
+        TYPE -->|开发| D1
+        TYPE -->|已有正确版本| O1
+        O7 --> REL["按授权提交 / 推送 / 发布<br/>记录 Git 版本与已验证范围"]
+        D7 --> REL
     end
-    subgraph OPT["优化：保持契约，取得可信收益"]
-        O1["优化任务、基线身份与计时范围"] --> O2["基线验证、数据流和瓶颈分析"]
-        O2 --> O3["候选方案、单一机制与参数搜索"]
-        O3 --> O4["bench 性能脚本：候选正确性与配对测量"]
-        O4 --> O5{"正确性、收益和退化是否合格？"}
-        O5 -->|失败或无收益，预算内继续| O2
-        O5 -->|通过| O6["优化评审、讲解与推荐"]
-        O5 -->|预算停止| O7["汇总已有结果，必要时保留基线"]
-        O6 --> O7
-    end
-    TYPE -->|开发| D1
-    TYPE -->|已有正确版本| O1
-    D7 -->|任务包括继续优化| O1
-    D7 --> REL["按本次授权提交 / 推送 / 发布<br/>记录 Git 版本与已验证范围"]
-    O7 --> REL
-    REL -->|版本已采纳，作为下一轮基线| O1
     subgraph KB["分类知识库"]
-        K["hardware / software / strategies / references"]
+        direction TB
+        KH["hardware<br/>硬件架构与设备约束"]
+        KS["software<br/>工具链、接口与排错"]
+        KO["strategies<br/>优化机制、前提与反例"]
+        KR["references<br/>方程、离散与参考来源"]
+        KH ~~~ KS ~~~ KO ~~~ KR
     end
-    K -.-> D2
-    K -.-> O2
-    D6 -.->|经复核的接口和排错经验| K
-    O6 -.->|经验证的机制、反例与范围| K
+    MAIN <-.->|检索知识 · 复核后归档| KB
+    style MAIN fill:transparent,stroke:transparent
+    style DEV fill:#eff6ff,stroke:#93c5fd
+    style OPT fill:#f0fdf4,stroke:#86efac
+    style KB fill:#fffbeb,stroke:#fcd34d
 ```
+
+开发任务包含优化时，以通过验证的开发版本建立优化任务；已采纳版本可作为后续优化基线。
 
 两条详细流程的失败回路、阶段衔接和产物映射见 [docs/WORKFLOW.md](docs/WORKFLOW.md)。源码发布与“目标 GPU 已验证”是不同事实，发布记录必须保留未验证范围。单 agent 的评审阶段与编码阶段分开记录，不意味着多个 agent 进程。
 
 ## 目录结构与用途
 
 ```text
-EM-Kernel-Agent/          项目根目录；命令在这里执行
-├── AGENTS.md                      agent 总规则和阶段入口
-├── README.md                      入门、流程、目录与常用指令
-├── pyproject.toml                 Python 依赖、打包和 CLI 入口
-├── original_source_manifest.json  源码来源清单及文件哈希
-├── .agents/skills/                同一 agent 按阶段读取的操作说明
-│   ├── kernel-workflow/           识别开发 / 优化任务与续跑阶段
-│   ├── kernel-develop/            首版开发与功能修订
-│   ├── kernel-analysis/           基线与瓶颈分析
-│   ├── kernel-optimize/           候选机制与优化实验
-│   ├── kernel-review/             独立代码评审
-│   ├── kernel-teach/              按机制解释与记录真实反馈
-│   ├── kernel-release/            按授权集成、提交和发布
-│   └── em-optimize/               当前电磁自动搜索的具体用法
-├── agent/                         可执行的本地算子工具
-│   ├── workflow.py / __main__.py  list、doctor、validate、optimize
-│   ├── reference.py              独立 CPU 正确性参考
-│   ├── operators.py              性能基线和候选登记
-│   ├── cuda_kernels.cu           NVIDIA 融合 CUDA 候选
-│   ├── backends.py               NumPy / CUDA 设备与启动
-│   ├── workloads.py              任务校验和可复现工作负载
-│   ├── validation.py             参考、物理、精度与边界检查
-│   ├── measurement.py            配对计时、波动与收益判定
-│   └── source_inventory.py       源码清单、缓存排除和身份
-├── frameworks/                    本地框架或求解器接入入口
-│   └── configs/em-kernels.json    当前内置算子的布局说明
-├── knowledge/                     按硬件、软件、策略、参考分类的知识
-│   ├── hardware/                 NVIDIA 资源约束和设备档案
-│   ├── software/                 CUDA/CuPy、测量和排错
-│   ├── strategies/               优化机制、前提、收益与反例
-│   ├── references/               电磁离散与实现来源
-│   ├── index.md                  知识索引
-│   ├── FORMAT.md                 来源、证据与适用范围规范
-│   └── measurement_policy.json   机器可读的默认测量协议说明
-├── projects/                      每个算子一个项目
-│   ├── csr_spmv/                  复数稀疏矩阵向量乘
-│   ├── te2d/                      二维频域标量 TE
-│   └── yee_e/                     三维 Yee 电场单步更新
-│       ├── project.json           算子、reference 和任务入口
-│       ├── development-task.md    开发范围、验收与当前状态
+EM-Kernel-Agent/
+├── AGENTS.md                  agent 工作规则与阶段入口
+├── README.md                  项目介绍、流程与使用入口
+├── pyproject.toml             依赖、打包与命令入口
+├── .agents/skills/            开发、分析、优化、评审等阶段技能
+├── agent/                     工作流、算子接入、验证与测量实现
+├── frameworks/                框架或求解器的接入配置
+├── knowledge/                 分类知识库
+│   ├── hardware/              硬件架构、设备与资源约束
+│   ├── software/              工具链、接口、测量与排错
+│   ├── strategies/            优化机制、适用条件与反例
+│   └── references/            方程、离散方法与参考资料
+├── projects/                  按算子组织的独立项目
+│   └── <算子>/
+│       ├── project.json       项目信息与入口索引
+│       ├── development-task.md    开发范围与验收要求
 │       ├── optimization-task.md   优化目标与约束
-│       ├── optimization-task.json      NVIDIA 执行配置
-│       ├── optimization-task.cpu.json  CPU 检查配置
-│       ├── bench/                 本算子性能测试脚本与运行说明
-│       │   └── benchmark.py       基线与候选的配对计时入口
-│       ├── analysis/              数据流、瓶颈假设和方向排序
-│       ├── baseline/              基线语义和版本入口
-│       ├── reference/             正确性来源与实际用途
-│       ├── candidates/            候选机制、父版本、证据索引
-│       ├── experiments/           develop-XX / optimize-XX 工作副本
-│       ├── reports/develop/       开发、开发评审与讲解记录
-│       ├── reports/optimize/      多次优化的汇总与推荐
-│       └── runs/                  本机原始运行；Git 默认忽略
-├── tools/                         本地辅助工具
-│   ├── prepare_framework_workspace.py  创建不覆盖旧实验的源码副本
-│   ├── bench_operator.py          各算子 bench 脚本复用的参数和报告逻辑
-│   ├── run_em_demo.py             串行运行三类 CPU 示例
-│   └── audit_workspace.py         Python 语法和技能元数据审计
-├── tests/                         数值契约、流程与可选 CUDA 测试
-├── docs/                          完整规范；入口 docs/README.md
-│   ├── TASK_INPUT.md              任务书和严格执行 JSON
-│   ├── DEVELOPMENT.md             开发、修订、环境与分层验证
-│   ├── FRAMEWORK_PROJECTS.md      框架接入、实验副本与源码身份
-│   ├── KERNEL_ANALYSIS.md         数据流、瓶颈证据与候选排序
-│   ├── KERNEL_MEASUREMENT.md      计时窗口、配对统计与推荐门槛
-│   ├── MICROBENCHMARK.md          设备能力校准设计
-│   ├── CUDA_ISA.md                NVIDIA 生成代码与 profiler 诊断
-│   ├── REPORTS.md                 阶段文档、修订与评审复验
-│   └── SERVER_UPDATE.md           目标机器更新与实际任务检查
-└── workspace/templates/           阶段文档模板
-    ├── task_input/                开发 / 优化任务书
-    ├── analysis/                  基线分析
-    ├── development/               开发报告
-    ├── optimization/              方案、实验与汇总
-    ├── review/                    开发 / 优化评审
-    ├── teach/                     开发 / 优化讲解
-    └── release/                   实际集成和发布记录
+│       ├── optimization-task*.json  按运行环境划分的执行配置
+│       ├── reference/         正确性参考与来源
+│       ├── baseline/          性能基线与版本信息
+│       ├── analysis/          数据流、瓶颈与方向分析
+│       ├── candidates/        候选机制、依赖与证据索引
+│       ├── experiments/       开发或优化的工作副本
+│       ├── bench/             算子性能测试脚本
+│       ├── reports/           开发与优化的阶段报告
+│       │   ├── develop/
+│       │   └── optimize/
+│       └── runs/              每次运行的配置、源码与原始结果
+├── tools/                     工作区、检查与实验辅助工具
+├── tests/                     正确性、接口与流程测试
+├── docs/                      工作流、规范与验证说明
+└── workspace/templates/       各阶段任务与报告模板
 ```
 
-三个算子使用相同子目录结构，树中仅展开一次。`experiments/` 保存需要并存的可编辑方案，`runs/` 保存某次实际被测版本与样本；首批共享实现仍在 `agent/`，每次运行自动保存其源码快照。不要将实验副本、运行结果和正式 Git 版本当成同一种身份。
+`<算子>` 表示按任务创建的算子项目，各项目使用相同的职责划分。`experiments/` 保存可编辑工作副本，`runs/` 保存某次实际运行的源码和证据，`reports/` 组织阶段结论。具体入口与配置由各项目的任务书和索引说明。
 
-| 要找什么                       | 位置                                                                    |
-| ------------------------------ | ----------------------------------------------------------------------- |
-| 开发需求和验收                 | `projects/<算子>/development-task.md`                                 |
-| 优化范围与预算                 | `optimization-task.md` 和对应 JSON                                    |
-| 实际执行的源码                 | 当前 `agent/`；历史被测副本在 `runs/<run>/source/agent/`            |
-| 一次优化的原始结果             | `runs/<run>/task.json`、`result.json`、`report.md`                |
-| 分析、候选和工作副本           | `analysis/`、`candidates/`、`experiments/`                        |
-| 开发 / 优化的汇总和评审        | `reports/develop/`、`reports/optimize/`；单次执行报告仍以 runs 为准 |
-| 跨机器可读的项目说明和检查摘要 | Git 中的任务、源码、文档和 `docs/checks/`                             |
-
-阶段模板包含字段、表格、检查表和启动提示词，按 [模板索引](workspace/templates/README.md) 使用。
+分类知识从 [knowledge/index.md](knowledge/index.md) 进入，详细规范见 [文档导航](docs/README.md)，任务和报告按 [模板索引](workspace/templates/README.md) 使用。
 
 ## 阶段提示词
 
@@ -208,53 +183,15 @@ projects/<算子>/development-task.md，检索已有实现，明确方程、符�
 在授权预算内决定下一轮；失败不判收益，无可信收益则保留基线。
 ```
 
-### 6. 汇总、发布与跨机器继续
+### 6. 结果整理与发布
 
 ```text
 核对本轮开发/优化源码身份、验证、评审与未覆盖项，更新对应 reports 目录。
 按 kernel-release 技能在已经授权的范围内提交并推送，排除凭据、环境、缓存
 和临时 runs；记录仓库地址、提交与实际验证范围，不把推送当成 GPU 验证。
-在其他机器克隆后，读取任务和发布状态，准备本机环境并从未完成阶段继续。
 ```
 
 当前 `list`、`doctor`、`validate`、`optimize` 是实际 CLI。**开发流程由当前编码助手执行，没有 `develop` 子命令或自动开发任务解析器**；新算子接入 reference、候选、工作负载和验证后，才能使用对应自动搜索。Python 执行器不自行调用额外模型 API。
-
-## 本机 CPU 与 NVIDIA 运行
-
-CPU Python 3.9+ 与 NumPy 即可：
-
-```bash
-python -m agent list
-python -m agent doctor --backend numpy
-python -B tools/run_em_demo.py
-python -B -m unittest discover -s tests -v
-```
-
-NVIDIA 建议 Python 3.11+，环境建在源码外并先激活。按 [CuPy 官方兼容说明](https://docs.cupy.dev/en/stable/install.html) 选择一个包，例如 CUDA 12 使用 `numpy cupy-cuda12x`，不要同时安装多个 CuPy 变体。
-
-```bash
-python -m agent doctor --backend cuda
-python -m agent validate --operator te2d --backend cuda
-python -m agent optimize --task projects/te2d/optimization-task.json
-python -m agent optimize --task projects/csr_spmv/optimization-task.json
-python -m agent optimize --task projects/yee_e/optimization-task.json
-```
-
-`--device 1` 是逻辑设备编号，先用 nvidia-smi 核对映射与占用。设置 `EM_KERNEL_TEST_CUDA=1` 才尝试 CUDA 测试；启用后缺环境会报错。CUDA 请求不会静默回退 CPU。任务可设置 dtype、网格、参数、种子、候选、预算、warmup/repeats/batch 和收益门槛；时间预算是协作检查，不能抢占当前原生调用。
-
-## 发布与其他机器继续开发
-
-使用 Git 同步源码、任务、阶段文档和知识库；本机环境、凭据、缓存与临时运行目录保持在仓库之外。发布后的仓库和提交信息见 [发布状态](docs/REPOSITORY.md)。
-
-```bash
-git clone <发布状态中记录的仓库地址>
-cd EM-Kernel-Agent
-# 激活或创建仓库外的 Python 环境，按机器准备 NumPy / CuPy
-python -m agent doctor --backend numpy
-python -m agent list
-```
-
-继续开发前读取对应任务和报告，核对当前 commit 与本机目标设备。提交之前查看 `git status`、`git diff` 和受影响检查结果；同步他人修改时先保存本地工作，不覆盖已有实验或历史运行。
 
 ## 适用范围
 

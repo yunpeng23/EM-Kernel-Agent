@@ -5,24 +5,59 @@
 ## 1. 总入口与阶段衔接
 
 ```mermaid
-flowchart TD
-    U["用户目标：新算子、功能修改或性能提升"] --> T{"本次任务类型？"}
-    T -->|新算子或契约变化| DT["开发任务书 development-task.md"]
-    T -->|已有实现需要提速| OT["优化任务书 optimization-task.md / json"]
-    DT --> D["开发流程：实现与正确性验收"]
-    D --> DG{"目标环境与真实入口验证充分？"}
-    DG -->|证据不足| DP["记录已验证范围与待验证项"]
-    DP -->|补齐环境或证据| D
-    DG -->|通过| DV["固定开发版本、契约与验证证据"]
-    DV --> NEED{"任务是否包含继续优化？"}
-    NEED -->|是，且在授权预算内| OT
-    NEED -->|否| DR["开发结果与后续说明"]
-    OT --> O["优化流程：分析、候选、配对实验"]
-    O --> OR["推荐具体候选或保留原基线"]
-    DR --> R["同一 agent 评审、解释与结果整理"]
-    OR --> R
-    R --> K["有证据的结论按分类沉淀知识"]
-    R --> I["需要正式采纳或集成时，依据实际用户决定执行"]
+%%{init: {"layout": "dagre", "flowchart": {"defaultRenderer": "dagre-wrapper"}}}%%
+flowchart LR
+    subgraph MAIN["开发与优化"]
+        direction TB
+        U["用户目标、任务范围与预算"] --> TYPE{"开发还是优化？"}
+        subgraph OPT["优化：保持契约，取得可信收益"]
+            direction TB
+            O1["优化任务与固定基线<br/>workload、设备与预算"]
+            O2["基线验证与数据流分析<br/>瓶颈假设和反证"]
+            O3["优化候选<br/>单一机制与参数搜索"]
+            O4["正确性与配对测量<br/>bench 脚本、原始样本与波动"]
+            O5{"正确性、收益<br/>与退化是否合格？"}
+            O6["优化代码评审<br/>讲解机制与推荐理由"]
+            O7["汇总已有结果<br/>推荐候选或保留基线"]
+            O1 --> O2 --> O3 --> O4 --> O5
+            O5 -->|失败或无收益，预算内继续| O2
+            O5 -->|通过| O6 --> O7
+            O5 -->|预算停止| O7
+        end
+        subgraph DEV["开发：得到正确、可调用的实现"]
+            direction TB
+            D1["开发任务书<br/>方程、边界、接口与验收"]
+            D2["检索已有实现与参考<br/>设计接口和数据流"]
+            D3["开发工作线<br/>实现与框架接入"]
+            D4["构建与正确性检查<br/>独立参考、物理、边界与实际调用"]
+            D5{"本次开发验收<br/>是否通过？"}
+            D6["开发代码评审<br/>修订与受影响复验"]
+            D7["开发讲解与结果记录<br/>形成可追溯的正确版本"]
+            DW["记录待验证项<br/>条件具备后补验"]
+            D1 --> D2 --> D3 --> D4 --> D5
+            D5 -->|失败，修复| D3
+            D5 -->|缺少环境证据| DW
+            DW -->|补验| D4
+            D5 -->|通过| D6 --> D7
+        end
+        TYPE -->|开发| D1
+        TYPE -->|已有正确版本| O1
+        O7 --> REL["按授权提交 / 推送 / 发布<br/>记录 Git 版本与已验证范围"]
+        D7 --> REL
+    end
+    subgraph KB["分类知识库"]
+        direction TB
+        KH["hardware<br/>硬件架构与设备约束"]
+        KS["software<br/>工具链、接口与排错"]
+        KO["strategies<br/>优化机制、前提与反例"]
+        KR["references<br/>方程、离散与参考来源"]
+        KH ~~~ KS ~~~ KO ~~~ KR
+    end
+    MAIN <-.->|检索知识 · 复核后归档| KB
+    style MAIN fill:transparent,stroke:transparent
+    style DEV fill:#eff6ff,stroke:#93c5fd
+    style OPT fill:#f0fdf4,stroke:#86efac
+    style KB fill:#fffbeb,stroke:#fcd34d
 ```
 
 固定版本用于比较和追溯，不等于正式封存、人工批准或主线采纳。开发转优化沿用已经给出的授权，不额外制造一次确认步骤；缺少目标设备证据时，不把 CPU 检查写成 GPU 验收。
@@ -126,28 +161,29 @@ flowchart TD
 
 ```text
 EM-Kernel-Agent/
-  AGENTS.md
-  .agents/skills/                 同一 agent 的工作阶段
-  agent/                         参考、执行、CUDA、验证与测量
-  docs/                          开发、优化与完整流程
-  frameworks/configs/            本地框架接入配置
+  .agents/skills/             同一 agent 的阶段技能
+  agent/                     工作流、算子接入、验证与测量
+  frameworks/                框架与求解器接入
   knowledge/
-    hardware/ software/ strategies/ references/
-    index.md  FORMAT.md  measurement_policy.json
+    hardware/                硬件知识
+    software/                软件知识
+    strategies/              优化策略
+    references/              参考资料
   projects/<算子>/
-    project.json
-    development-task.md          开发入口和当前开发状态
-    optimization-task.md         优化目标与说明
-    optimization-task.json       NVIDIA 优化执行配置
-    optimization-task.cpu.json   CPU 检查配置
-    bench/                       专用性能测试脚本
-    analysis/ baseline/ candidates/ experiments/ reference/
-    reports/develop/ reports/optimize/
-    runs/<run>/                  现有执行器的实际源码、配置与样本
-  tools/
-  tests/
-  workspace/templates/
-    task_input/ analysis/ development/ optimization/ review/ teach/ release/
+    project.json             项目索引
+    development-task.md      开发任务
+    optimization-task.md     优化任务
+    optimization-task*.json  运行配置
+    reference/ baseline/     正确性参考与性能基线
+    analysis/ candidates/    分析与候选
+    experiments/ bench/      工作副本与性能脚本
+    reports/
+      develop/ optimize/     阶段报告
+    runs/                    实际运行证据
+  tools/                     辅助工具
+  tests/                     测试
+  docs/                      流程与规范
+  workspace/templates/       阶段模板
 ```
 
 详细开发说明见 [DEVELOPMENT.md](DEVELOPMENT.md)，优化说明见 [OPTIMIZATION.md](OPTIMIZATION.md)，报告及目录规则见 [REPORTS.md](REPORTS.md)。

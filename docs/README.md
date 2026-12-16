@@ -4,6 +4,7 @@
 
 | 文档 | 解决的问题 |
 | --- | --- |
+| [RUNNING.md](RUNNING.md) | 环境准备、CPU 检查、NVIDIA 运行与继续开发 |
 | [WORKFLOW.md](WORKFLOW.md) | 开发与优化两条详细流程、失败回路、阶段衔接和产物 |
 | [TASK_INPUT.md](TASK_INPUT.md) | 任务书、开发规划与可执行 JSON 的区别、精确字段和限制 |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | 复用、工作线修订、环境、实现接入、验证、封存与开发交付 |
