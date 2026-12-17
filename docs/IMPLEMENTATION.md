@@ -6,7 +6,7 @@
 
 每个算子分别组织任务、分析、基线、候选、实验、参考、报告与运行证据。同一个 agent 按阶段执行开发、分析、优化、评审、讲解与发布，流程见 [WORKFLOW.md](WORKFLOW.md)。
 
-`tools/run_em_demo.py` 运行电磁示例，`tools/prepare_framework_workspace.py` 准备本地实验源码副本，`agent/source_inventory.py` 记录源码身份，`tools/audit_workspace.py` 执行基础审计。
+`tools/run_em_demo.py` 仅运行 TE2D 的 CPU 示例，`tools/prepare_framework_workspace.py` 准备本地实验源码副本，`agent/source_inventory.py` 记录源码身份，`tools/audit_workspace.py` 执行基础审计。
 
 实现 NumPy/CUDA 后端、三类独立 reference、周期边界与物理解析检查、融合 CUDA 候选、launch 参数搜索、协作预算、运行锁、配对测量、结果推荐及源码快照。执行器不调用模型 API；当前编码助手实现和分析新机制。
 
@@ -38,7 +38,7 @@ NVIDIA NVRTC 编译、真实设备正确性、性能和实际 GPU 空闲性尚�
 
 README 列出目录树、用途表、阶段提示词与开发/优化流程。完整规范见 [文档导航](README.md)，Git 仓库与发布范围见 [REPOSITORY.md](REPOSITORY.md)。
 
-每个算子提供 bench/benchmark.py，复用独立参考和配对计时；三类 CPU 脚本均已跑通，见 [bench-smoke.txt](checks/bench-smoke.txt)。
+当前 TE2D 提供 bench/benchmark.py，复用独立参考和配对计时；历史三类 CPU 脚本均已跑通，见 [bench-smoke.txt](checks/bench-smoke.txt)。
 
 13 份 Markdown 模板和 4 份 JSON 覆盖任务、分析、开发、实验、评审、讲解与发布，见 [模板索引](../workspace/templates/README.md)。现有开发报告引用实际 CPU 证据，明确 GPU、独立代码评审和正式采纳的完成状态。
 

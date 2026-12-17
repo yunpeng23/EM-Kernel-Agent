@@ -15,7 +15,7 @@
 | NumPy | `host_sync_ms` | 无 | 同步后的 host 调用窗口，含 Python/系统开销 |
 | CUDA | `device_event_ms` | `host_sync_ms` | 当前 stream 的 event 窗口；host 另含调用及等待 |
 
-窗口前先同步。CUDA 记录 start event，发射 batch 次调用，记录 end 并等待；host 从 start 记录后到同步结束。两窗口不同，不能简单相减得到精确 launch 成本。event 可能含 Python 发射间隙，不是纯 kernel 硬件 cycles。
+窗口前先同步。CUDA 记录 start event，发射 batch 次调用，记录 end 并等待；host 从 start 记录后到同步结束。两窗口不同，不能简单相减得到精确 launch 成本。event 可能含 Python 发射间隙，单个核函数耗时另用 NCU 采集。
 
 输入准备/上传、reference、正确性、首次 JIT 排除；正常调用的输出分配包含。CSR 库矩阵在 warmup 建立复用。总耗时除 batch 是该重复模式平均，不是独立冷启动。
 
@@ -48,7 +48,50 @@ $$
 
 零、负数、非有限时间不可用于收益。突跳、顺序效应、驱动错误、热节流或进程干扰需保存样本调查，不能隐去规则删除慢样本或将失败 run 改成功。
 
-当前不采硬件 cycles、频率、带宽、显存峰值。新增计数器实验要记录工具、权限、域、单位、空载/负载响应、窗口和溢出；未知频率不能从 cycles 伪造时间，32 位计数器不能猜测多次回绕。profiler replay 和正常计时分开保存。
+### 5.1 核心指标
+
+普通运行按第 2–4 节判断整次算子收益。另起进程用 NVIDIA Nsight Compute（NCU）诊断每个核函数。当前 Python 执行器只自动保存普通计时。两次实验绑定相同设备、源码身份、实现 ID、输入、精度、布局和 launch 参数。
+
+| 指标 | 数据源与计算 | 解释 |
+| --- | --- | --- |
+| 算子时间 | CUDA event，另列同步 host，ms/调用 | 包含组成该算子的全部 launch |
+| 核函数时间 | `gpu__time_duration.sum`，换算为 µs | 单次 launch；下式 $t$ 用秒 |
+| DRAM 带宽 | $B/(10^9 t)$ GB/s | $B$ 为 `dram__bytes_read.sum` 和 `dram__bytes_write.sum` 合计字节 |
+| 计算强度 | $F/B$ FLOP/B | 同一 launch 的实执行浮点运算与 DRAM 流量 |
+| 算力吞吐与利用率 | $P=F/(10^9 t)$ GFLOP/s，$100P/P_{peak}$ % | 分母为同设备、同精度、同指令路径的峰值 GFLOP/s，附来源和时钟条件 |
+| DRAM 吞吐利用率 | `dram__throughput.avg.pct_of_peak_sustained_elapsed` | NCU 对持续峰值的百分比；另算字节带宽利用率时写出 $100 BW/BW_{peak}$ 及基准来源 |
+| SM 吞吐利用率 | `sm__throughput.avg.pct_of_peak_sustained_elapsed` | 反映 SM 吞吐管线繁忙程度，不能据此推算 FLOP/s 或占用率 |
+
+FP32 标量指令计数取下方三个 pred-on 指标，$F=N_{FADD}+N_{FMUL}+2N_{FFMA}$。复数按实际实数指令计。FP64 另查 DADD、DMUL、DFMA。混合精度、Tensor Core、特殊函数或除法不在该公式覆盖范围内，单列方法或标部分覆盖。按算法推算的有用 FLOP 与逻辑字节另列为估算。整算子有效算力利用率可用每次调用的有用 FLOP 除以 event 秒数和同单位峰值，注明算法约定。缺分母、流量为零或计数不完整时对应比例填不可计算。
+
+### 5.2 NCU 独立采集
+
+确认任务和预算后，先核对工具、GPU 映射和权限。下例为本机 WSL 的 CUDA 12.6 路径，其他环境按实际安装替换。
+
+```bash
+NCU=$(command -v ncu || echo /usr/local/cuda-12.6/bin/ncu)
+"$NCU" --version
+nvidia-smi
+"$NCU" --query-metrics --query-metrics-mode all
+# 离线核对 AD106 指标名，不能证明有计数器权限
+"$NCU" --query-metrics --chips ad106 --query-metrics-mode all
+```
+
+选单个实现、规格和 seed。使用独立 bench 入口完成输入准备、正确性检查、JIT、预热和同步后，用 NVTX push/pop 范围 `op` 仅包住一次目标调用，例如 CuPy 的 `cp.cuda.nvtx.RangePush("op")` 与 `RangePop()`，最后同步。每个进程只标记一次，基线与候选分别执行。已有 TE2D benchmark 是配对执行器，未设置此标记，不能直接套用。以下 Bash 命令模板要求先指定已加标记的 BENCH 路径及新建独立证据目录 OUT，参数按该入口填写。
+
+```bash
+: "${BENCH:?需指定单实现入口}" "${OUT:?需指定独立证据目录}"
+metrics=gpu__time_duration.sum,dram__bytes_read.sum,dram__bytes_write.sum
+metrics+=,dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed
+metrics+=,smsp__sass_thread_inst_executed_op_fadd_pred_on.sum,smsp__sass_thread_inst_executed_op_fmul_pred_on.sum,smsp__sass_thread_inst_executed_op_ffma_pred_on.sum
+"$NCU" --nvtx --nvtx-include 'op/' --metrics "$metrics" --clock-control none \
+  --export "$OUT/profile" python "$BENCH" &&
+"$NCU" --import "$OUT/profile.ncu-rep" --page raw --csv --print-units base > "$OUT/raw.csv"
+```
+
+检查范围内的 kernel 名、launch 数、grid/block、stream 和单位。保存命令、版本、报告、CSV、重放次数、缓存控制与频率状态。NCU 重放和缓存刷新会改变负载，短 kernel 应独立重复并报告离散程度。多 kernel 的串行范围可汇总同口径字节和 FLOP 后再求比值，禁止直接平均百分比；存在并发时分 kernel 展示，时间之和不能代表算子延迟。无匹配 launch、指标缺失或权限错误须报告具体原因，禁止填零或纳入正常配对样本。
+
+出现 `ERR_NVGPUCTRPERM` 时记录未采集，由设备管理员按 [NVIDIA 权限说明](https://developer.nvidia.com/ERR_NVGPUCTRPERM) 核查宿主机设置。若任务要求实测硬件计数，保持该项待验。查阅 [NCU CLI](https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html) 和 [指标与重放说明](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html)。
 
 理论带宽、逻辑字节估算有效带宽、实采 DRAM 流量是不同量，需说明公式、缓存和读写口径。见 [MICROBENCHMARK.md](MICROBENCHMARK.md) 与 [CUDA_ISA.md](CUDA_ISA.md)。
 

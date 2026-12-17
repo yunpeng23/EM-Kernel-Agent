@@ -19,3 +19,7 @@ projects/*/.run.lock
 *.pem
 *.key
 credentials*.json
+
+# Local upstream reference checkouts (pins in frameworks/README.md)
+/frameworks/gprMax/
+/frameworks/meep/

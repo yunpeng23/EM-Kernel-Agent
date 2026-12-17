@@ -2,7 +2,7 @@
   "format": "em-measurement-policy-v1",
   "cpu_metric": "host_sync_ms",
   "cuda_metric": "device_event_ms",
-  "hardware_cycles": "not collected",
+  "diagnostics": {"source": "separate NCU profile", "metrics": ["kernel_us", "dram_GB_s", "flop_per_dram_byte", "gflop_s", "compute_pct", "dram_throughput_pct", "sm_throughput_pct"]},
   "warmup": 5,
   "repeats": 9,
   "batch": 10,

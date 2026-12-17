@@ -1,6 +1,6 @@
 # 环境准备与运行
 
-在项目根目录执行以下命令。环境放在源码目录之外。
+当前只开展 TE2D。按 README 确认相应任务后，在项目根目录执行对应阶段的命令。环境放在源码目录之外。
 
 ## CPU 检查
 
@@ -10,7 +10,7 @@ CPU 需要 Python 3.9+ 与 NumPy：
 python -m agent list
 python -m agent doctor --backend numpy
 python -B tools/run_em_demo.py
-python -B -m unittest discover -s tests -v
+python -m agent validate --operator te2d --backend numpy
 ```
 
 ## NVIDIA CUDA
@@ -21,8 +21,6 @@ NVIDIA 建议 Python 3.11+，环境建在源码外并先激活。按 [CuPy 官�
 python -m agent doctor --backend cuda
 python -m agent validate --operator te2d --backend cuda
 python -m agent optimize --task projects/te2d/optimization-task.json
-python -m agent optimize --task projects/csr_spmv/optimization-task.json
-python -m agent optimize --task projects/yee_e/optimization-task.json
 ```
 
 `--device 1` 是逻辑设备编号，先用 nvidia-smi 核对映射与占用。设置 `EM_KERNEL_TEST_CUDA=1` 才尝试 CUDA 测试；启用后缺环境会报错。CUDA 请求不会静默回退 CPU。任务可设置 dtype、网格、参数、种子、候选、预算、warmup/repeats/batch 和收益门槛；时间预算是协作检查，不能抢占当前原生调用。

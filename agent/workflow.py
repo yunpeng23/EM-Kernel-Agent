@@ -60,7 +60,7 @@ def report(run_dir, result):
                     (f'{interval[0]:.3f}–{interval[1]:.3f}' if interval else '未测') + ' |')
     rows += ['', '计时口径：CPU 为同步 host 耗时；CUDA 为当前 stream 的 device event 窗口，另存 host 耗时。',
              '包含返回数组分配与算子调用，不含输入传输、首次 JIT 编译、参考实现及正确性检查。',
-             '没有测量硬件 cycles 或显存带宽。GPU 空闲性须在目标设备检查。',
+             '核函数与 DRAM 指标需另用 NCU 采集。GPU 空闲性须在目标设备检查。',
              '时间预算在阶段及采样之间检查，不抢占正在执行的 Python / CUDA 调用。',
              '独立代码评审、用户理解、人工批准、正式采纳及发布：均未由执行器确认。', '',
              '停止原因：' + result.get('stop_reason', result['status']), '']

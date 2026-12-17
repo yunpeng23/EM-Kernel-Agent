@@ -1,7 +1,7 @@
 {
   "name": "te2d",
   "task_type": "develop",
-  "kind": "framework",
+  "kind": "standalone",
   "task_book": "projects/te2d/development-task.md",
   "source": {
     "path": "agent",
@@ -20,7 +20,7 @@
     "outputs": "填写返回值、别名、输入不变性与错误行为",
     "reference": "填写独立参考、来源、版本和实际用途",
     "precision": "填写有依据的容差与适用规模",
-    "target": "NVIDIA，具体型号和环境待实际核对",
+    "target": "NVIDIA RTX 4060 Ti，运行前核对映射和环境",
     "acceptance": "构建、独立参考、物理与边界、实际调用和必要回归；首版性能只记录，不要求必须加速"
   },
   "format": "em-development-planning-v1",

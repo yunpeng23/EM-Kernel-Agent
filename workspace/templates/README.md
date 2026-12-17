@@ -1,10 +1,10 @@
 # 完整阶段模板索引
 
-提供 13 份 Markdown 模板和 4 份 JSON，覆盖电磁算子的任务、分析、开发、实验、评审、讲解与发布。按实际阶段填写字段、表格和检查表，文末提示词用于启动对应工作。
+提供 13 份 Markdown 模板和 4 份 JSON，覆盖电磁算子的任务、分析、开发、实验、评审、讲解与发布。按实际阶段填写字段、表格和检查表，任务书启动提示词统一见根目录 README。
 
 | 阶段 | 模板 | 主要内容 |
 | --- | --- | --- |
-| 开发任务 | [完整任务书](task_input/development_task_template.md) | 类型、范围、公式和数据流、分层参考、I/O、设备、职责、验证、预算、启动提示 |
+| 开发任务 | [完整任务书](task_input/development_task_template.md) | 类型、范围、公式和数据流、分层参考、I/O、设备、职责、验证、预算、人工确认 |
 | 开发规划 JSON | [development-task.json](task_input/development-task.json) | 给当前 agent 的结构化规划，不是 develop CLI，也不是 optimize 输入 |
 | 优化任务 | [完整任务书](task_input/optimization_task_template.md) | 已验证起点、目标、相似项目、变更范围、测量验收、产物和授权 |
 | 优化执行 JSON | [optimization-task.json](task_input/optimization-task.json) | 与当前 agent/workloads.py 的严格 schema 一致，可复制后调整运行 |
@@ -22,4 +22,4 @@
 
 填写时保留相应模板要求的字段。未知、未执行、不适用分别写清，不用空标题或一句“通过”替代证据。开发/优化报告、独立代码评审与讲解记录分开，自动 report.md 不是独立代码评审。
 
-当前性能主口径为 CUDA event 与同步 host 时间。cycles、频率、ISA、硬件带宽等仍保留为有价值的可选字段，未实采须标未采集，不假称执行器已有这些能力。脚本配置的实际字段与模板的人工分析字段不能混用。
+当前性能主口径为 CUDA event 与同步 host 时间。NCU 单独诊断核函数、带宽、计算强度与利用率，未实采须标未采集，不假称执行器已有这些能力。脚本配置的实际字段与模板的人工分析字段不能混用。
