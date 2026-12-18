@@ -51,7 +51,7 @@
 - 允许变更的 kernel、绑定、Python 调用和测试路径：
 - 必须保持的官方接口、边界、数值语义及 fallback：
 - 原 reference 和受信测试不能为候选通过而改弱；需要变更时单独评审并重新验证：
-优化源码目录必须与项目候选对应：candidate-01 → experiments/optimize-01；candidate-01+02+09 → experiments/optimize-01+02+09。组合编号升序去重，修订后缀 -r02 同步；记录实际组成身份及应用顺序，组合独立验证。命名及创建命令见 docs/DEVELOPMENT.md。
+优化源码目录必须与项目候选对应：candidate-01 → experiments/experiment-optimize-01；candidate-01+02+09 → experiments/experiment-optimize-01+02+09。组合编号升序去重，修订后缀 -r02 同步；记录实际组成身份及应用顺序，组合独立验证。命名及创建命令见 docs/DEVELOPMENT.md。
 
 优化实验报告使用项目 `candidates/candidate-XX/experiment-XX.md`，独立评审使用 `candidates/candidate-XX/review-XX.md`；源码在 experiments/，手工证据在 runs/optimize/，当前执行器证据在实际 runs/<run>/，不在框架 results/ 写 Agent 报告。
 
@@ -72,13 +72,13 @@
 - 集中分析固定为 `analysis/optimization-analysis-01.md`，使用 [分析模板](../analysis/optimization_analysis_template.md)；同一基准持续更新。
 - 跨机器使用 Git 同步源码、任务与说明；原始 runs 默认忽略，共享摘要及样本的位置须明确记录。
 - 候选方案使用 `candidate_template.md`，固定为 `candidates/candidate-01/README.md` 等，预览补丁放同目录；不另建 advice/。
-- 实际完整框架源码在 `experiments/optimize-<候选编号>/`，候选 README 链接实际副本和实验报告，不重复拷贝整框架。
+- 实际完整框架源码在 `experiments/experiment-optimize-<候选编号>/`，候选 README 链接实际副本和实验报告，不重复拷贝整框架。
 - 目录编号、实现 ID、run 和源码身份分别关联；状态区分方案待验证、已实现待测试与实际实验结论。
-- 实验状态、用户理解状态和采纳状态分开，未明确反馈不写作已理解或已采纳。
+- 实验状态与采纳状态分开，无明确反馈不写作已采纳。
 - 明确本机执行命令、跨机器恢复位置、未覆盖项、实际集成与已授权提交范围：
 - 未解决问题、开发者决定及下一步：
 
-任务书由当前 agent 读取；执行 JSON 必须符合 agent/workloads.py 当前 schema，并与任务书的 workload、设备及验收一致。
+任务书由当前 agent 读取；执行 JSON 必须符合 frameworks/EM-Kernel-Lib/workloads.py 当前 schema，并与任务书的 workload、设备及验收一致。
 
 ## 9. 预算与停止条件
 

@@ -29,18 +29,18 @@
 
 ## 3. 正确性参考与性能基线
 
-`projects/<算子>/reference/` 记录来源、用途和版本，实际 CPU 循环在 `agent/reference.py`。性能 baseline 在 `agent/operators.py` 登记，项目 `baseline/` 说明其语义。二者分开固定。
+`projects/<算子>/reference/` 记录来源、用途和版本，独立 CPU 参考放在 `frameworks/EM-Kernel-Lib/test/` 对应测试中。性能 baseline 在 `frameworks/EM-Kernel-Lib/registry/candidates.py` 登记，项目 `baseline/` 说明其语义。二者分开固定。
 
 独立 reference 不和候选共享核心数值逻辑。修改参考意味着改变可信依据，需要明确理由、独立检查和相关复验；禁止迁就候选。实际 benchmark 规格也要验证，不只检查几组小输入。
 
 ## 4. 当前执行 JSON 的精确字段
 
-顶层只允许下表字段，未知或缺失字段拒绝。完整可运行示例见 [TE CUDA 配置](../projects/te2d/optimization-task.json)与[CPU 配置](../projects/te2d/optimization-task.cpu.json)。
+顶层只允许下表字段，未知或缺失字段拒绝。完整可运行示例见 [TE CUDA 配置](../projects/fdfd/scalar_transverse_electric_2d/optimization-task.json)与[CPU 配置](../projects/fdfd/scalar_transverse_electric_2d/optimization-task.cpu.json)。
 
 | 字段 | 要求 |
 | --- | --- |
 | `name` | 必填；首位字母/数字，后续字母/数字/下划线/连字符，总长 1–64；决定输出项目目录 |
-| `operator` | 必填；`csr_spmv`、`te2d`、`yee_e` |
+| `operator` | 必填；`csr_spmv`、`fdfd.scalar_transverse_electric_2d`、`yee_e` |
 | `backend` | 必填；`numpy` 或 `cuda`，CUDA 不静默回退 |
 | `dtype` | 必填；CSR/TE 为 complex64/complex128，Yee 为 float32/float64 |
 | `cases` | 必填；1–8 个规格，每维正整数不超过 1000000，每规格维度乘积不超过 2000000 |
@@ -54,7 +54,7 @@
 
 TE 规格为 `[nx, ny]`，Yee 为 `[nx, ny, nz]`。CSR 的 `[rows, average]` 是生成参数，不是矩阵行列尺寸；列数为 rows+3，每行非零数在 0 到 2*average 随机生成，可有空行、重复和无序列。当前不直接加载用户矩阵或真实网格。
 
-TE 可覆盖 `spacing`（两个正数）、`omega`（非负）、`mu`（正数）；Yee 可覆盖 `spacing`（三个正数）、`dt`（正数）；CSR 无物理参数。默认参数与生成方式以 `agent/workloads.py` 为准。
+TE 可覆盖 `spacing`（两个正数）、`omega`（非负）、`mu`（正数）；Yee 可覆盖 `spacing`（三个正数）、`dt`（正数）；CSR 无物理参数。默认参数与生成方式以 `frameworks/EM-Kernel-Lib/workloads.py` 为准。
 
 未指定 candidates 时搜索登记候选；指定后按 ID 匹配，并受 max_candidates 截断。`mode`、`kind`、`source`、`contract`、`task_type`、`max_runs` 及任意 shell 命令都不是支持的顶层字段。不要把规划 JSON 直接传给优化 CLI。
 
@@ -65,21 +65,21 @@ TE 可覆盖 `spacing`（两个正数）、`omega`（非负）、`mu`（正数�
 ```bash
 python -m agent list
 python -m agent doctor --backend numpy
-python -m agent validate --operator te2d --backend numpy
-python -m agent optimize --task projects/te2d/optimization-task.cpu.json
+python -m agent validate --operator fdfd.scalar_transverse_electric_2d --backend numpy
+python -m agent optimize --task projects/fdfd/scalar_transverse_electric_2d/optimization-task.cpu.json
 # NVIDIA 环境
 python -m agent doctor --backend cuda
-python -m agent optimize --task projects/te2d/optimization-task.json
-python projects/te2d/bench/benchmark.py --backend cuda --repeats 21 --warmup 3 --batch 1
+python -m agent optimize --task projects/fdfd/scalar_transverse_electric_2d/optimization-task.json
+python frameworks/EM-Kernel-Lib/benchmark/fdfd/bench_scalar_transverse_electric_2d.py --backend cuda --repeats 21 --warmup 3 --batch 1
 ```
 
-各算子 `bench/benchmark.py` 复用同一执行器，可指定 task、backend、device、candidates 和采样/时间设置；最终以 run 内 task.json 为准。不要只引用覆盖前的原任务文件证明实际配置。
+框架 benchmark 通过 `tools/bench_operator.py` 调用 `agent.workflow.benchmark`，只测注册的默认实现或 `--implementation` 指定的一个实现。规格优先级为重复传入的 `--shape`、`--task` 文件的 `cases`、框架默认三档。`--profile` 仅用于独立诊断。优化任务确认后通过 `python -m agent optimize` 执行配对搜索。 开发 bench 的二维标量横电规格上限为 4096² 个点，优化 JSON 仍使用原有上限。
 
 ## 6. 身份、锁与停止恢复
 
-当前实现不自动 fetch、创建 worktree 或解析 fixed/latest/source 协议。需要特定版本时先用 Git 定位，再运行并记录版本；每 run 固定 `agent/` 快照和任务。外部框架/依赖版本另记。
+当前实现不自动 fetch、创建 worktree 或解析 fixed/latest/source 协议。需要特定版本时先用 Git 定位，再运行并记录版本；每 run 固定 `agent/` 和实际加载框架的文件哈希及任务。外部框架/依赖版本另记。
 
-输出是 `projects/<name>/runs/<唯一ID>/`；name 可不同于 operator，需保证报告链接正确。项目 `.run.lock` 防止同名任务重叠控制，不保证跨项目 GPU 独占。删除遗留锁前先确认原进程已经结束。
+输出是 `projects/<name>/runs/run-XX/`；name 可不同于 operator，需保证报告链接正确。项目 `.run.lock` 防止同名任务重叠控制，不保证跨项目 GPU 独占。删除遗留锁前先确认原进程已经结束。
 
 预算协作检查不能终止正在运行的调用；停止结果不是完整性能结论。没有 resume 命令，后续根据已有证据调整任务后新建 run，不能覆盖旧 run 冒充续跑。严格限制和统计规则见 [KERNEL_MEASUREMENT.md](KERNEL_MEASUREMENT.md)。
 

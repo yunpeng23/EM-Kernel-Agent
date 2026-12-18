@@ -12,7 +12,7 @@ complex64/complex128，连续 int64 索引与行指针。允许空行、未排�
 
 格式依据：[SciPy CSR 官方定义](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csr_matrix.html)。当前实际验证调用独立循环 reference，未运行 SciPy。
 
-## 二维标量 TE：te2d
+## 二维标量 TE：fdfd.scalar_transverse_electric_2d
 
 固定 $y$ 为不变方向，$u=E_y(x,z)$；采用 $e^{+i\omega t}$，空间恒定标量 $\mu$，标量各向同性电导率与介电常数。此处明确将 TE 定义为该极化。
 

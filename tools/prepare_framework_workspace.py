@@ -8,25 +8,29 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import agent  # Bootstrap the framework path for source checkouts.
+from emkernels.registry.candidates import OPERATORS, canonical, project_path
 from agent.source_inventory import inventory, POLICY
 
 
 def prepare(source, operator, experiment):
-    if operator not in ('csr_spmv', 'te2d', 'yee_e'):
+    if canonical(operator) not in OPERATORS:
         raise ValueError('unknown operator')
-    if not re.fullmatch(r'(develop|optimize)-[0-9]{2,}', experiment):
-        raise ValueError('use develop-01 or optimize-01 style experiment ID')
+    if not re.fullmatch(r'experiment-(develop|optimize)-[0-9]{2,}', experiment):
+        raise ValueError('use experiment-develop-01 or experiment-optimize-01 style experiment ID')
     source = Path(source).resolve()
-    target = ROOT / 'projects' / operator / 'experiments' / experiment
+    target = ROOT / 'projects' / project_path(operator) / 'experiments' / experiment
     if target.resolve().is_relative_to(source):
         raise ValueError('destination must not be inside copied source')
     files = inventory(source)
+    files.pop('README.md', None)
+    files.pop('source-manifest.json', None)
     if not files:
         raise ValueError('empty source')
     target.mkdir(parents=True, exist_ok=False)
     try:
         for name in files:
-            dest = target / 'source' / name
+            dest = target / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / name, dest)
         (target / 'source-manifest.json').write_text(json.dumps(
@@ -40,11 +44,12 @@ def prepare(source, operator, experiment):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', default=str(ROOT / 'agent'))
-    parser.add_argument('--operator', choices=('csr_spmv', 'te2d', 'yee_e'), required=True)
+    parser.add_argument('--source', help='source tree override')
+    parser.add_argument('--operator', type=canonical, choices=OPERATORS, required=True)
     parser.add_argument('--experiment', required=True)
     args = parser.parse_args()
-    print(prepare(args.source, args.operator, args.experiment))
+    default = ROOT / 'frameworks/EM-Kernel-Lib'
+    print(prepare(args.source or default, args.operator, args.experiment))
 
 
 if __name__ == '__main__':

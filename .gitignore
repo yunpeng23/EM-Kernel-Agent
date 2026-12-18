@@ -8,8 +8,8 @@ __pycache__/
 *.egg-info/
 build/
 dist/
-projects/*/runs/
-projects/*/.run.lock
+projects/**/runs/
+projects/**/.run.lock
 .DS_Store
 
 # Credentials and private environment configuration

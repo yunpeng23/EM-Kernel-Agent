@@ -1,0 +1,25 @@
+{
+  "policy": "source-only-v1",
+  "source": "/home/yunpeng/EM-Kernel-Agent/frameworks/EM-Kernel-Lib",
+  "files": {
+    "README.md": "dbdc33c8d74e0c5648b77912042e49e9cad29708b9e943104075ef7751c46a54",
+    "__init__.py": "12ecef4911cec9fb8d035c7aa645b39b5f254a23343da1b95741e1b3e82949dd",
+    "benchmark/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/fdfd/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/fdfd/bench_scalar_transverse_electric_2d.py": "a74ec3a04aa15b970273b359d917f560b165ac7cef756ec180acef5da3721ef3",
+    "emkernels.py": "f8b3c16be0c7a95358243e42bf65527e473fc7d67bce3d2c97b47730ab637538",
+    "include/fdfd/scalar_transverse_electric_2d.cuh": "8a3e2dbbf4d2ec8eb3a8ebb3ab24796b58c3baefbae707b53c766a1ec630aad5",
+    "ops/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ops/fdfd/__init__.py": "a370f05d73e8b624063a9b9dba587a94a0e2e97a26e8f71f24cd105aeba467c3",
+    "ops/fdfd/scalar_transverse_electric_2d.py": "daf64c0d1b4f959e659760a1760f904c8625bc38be758a4c580ee746bad97808",
+    "registry/__init__.py": "39cbaa131c3a2eede50d70a16ac93726b3cf00d942708837b6fb58cc6c219e79",
+    "registry/fdfd/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "registry/fdfd/scalar_transverse_electric_2d.py": "81ec07f2b3426df587631c240b0c172b9215756a2c36defb9c0f1715a5f3c920",
+    "src/fdfd/scalar_transverse_electric_2d.cu": "7301acc41747d32602c0c4c7c91af291162b932870f746732d0a9739b55cbcd5",
+    "test/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test/fdfd/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test/fdfd/test_scalar_transverse_electric_2d.py": "c7195519eef7604d3a5d4d29c6e3347755cef3272fed58591984b0cf0898e44e"
+  },
+  "purpose": "local editable experiment; not a release approval",
+  "layout_note": "2026-12-19 扁平化，框架 README 未复制，files 为原始来源清单。"
+}

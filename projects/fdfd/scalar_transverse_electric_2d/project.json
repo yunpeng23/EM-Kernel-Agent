@@ -1,0 +1,14 @@
+{
+  "name": "scalar_transverse_electric_2d",
+  "framework": "EM-Kernel-Lib",
+  "contract": "../../../knowledge/OPERATORS.md",
+  "reference": "emkernels.test.fdfd.test_scalar_transverse_electric_2d.cpu_reference",
+  "backend_targets": [
+    "numpy",
+    "cuda"
+  ],
+  "task": "optimization-task.json",
+  "cpu_task": "optimization-task.cpu.json",
+  "development_task": "development-task.md",
+  "operator": "fdfd.scalar_transverse_electric_2d"
+}

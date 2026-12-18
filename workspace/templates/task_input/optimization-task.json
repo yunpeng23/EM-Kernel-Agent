@@ -1,6 +1,6 @@
 {
-  "name": "te2d",
-  "operator": "te2d",
+  "name": "scalar_transverse_electric_2d",
+  "operator": "fdfd.scalar_transverse_electric_2d",
   "backend": "cuda",
   "dtype": "complex64",
   "cases": [

@@ -16,7 +16,7 @@
 
 ## 2. 执行与记录
 
-源码放 `projects/<算子>/bench/`，结果放 `analysis/calibration/cal-XX/`。记录源码/二进制 hash 或 Git 版本、编译选项、工具版本、设备/BDF、dtype、网格、工作集、计时法、预热、原始样本和噪声。无实际执行时只能写方案。
+源码放 `frameworks/EM-Kernel-Lib/benchmark/<分类>/`，结果放 `analysis/calibration/cal-XX/`。记录源码/二进制 hash 或 Git 版本、编译选项、工具版本、设备/BDF、dtype、网格、工作集、计时法、预热、原始样本和噪声。无实际执行时只能写方案。
 
 区分冷/热 cache、首次/稳态、单次/batch；先确认输入和输出没有隐含分配或同步改变窗口。沿用[测量协议](KERNEL_MEASUREMENT.md)的配对与异常记录原则，额外诊断不混入正常速度结论。
 

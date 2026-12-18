@@ -1,4 +1,4 @@
-"""Source-only inventory shared by new snapshots and framework copies."""
+"""Source-only inventory shared by run manifests and framework copies."""
 import hashlib
 import os
 from pathlib import Path

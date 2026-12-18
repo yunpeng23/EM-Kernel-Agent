@@ -2,9 +2,9 @@ import os
 import unittest
 import numpy as np
 from agent.backends import Backend
-from agent.operators import Candidate, OPERATORS, candidates
-from agent.validation import check, validate
-from agent.workloads import make_case
+from emkernels.registry.candidates import Candidate, OPERATORS, candidates
+from emkernels.test.validation import check, validate
+from emkernels.workloads import make_case
 
 
 class OperatorTests(unittest.TestCase):

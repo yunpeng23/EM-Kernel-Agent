@@ -1,14 +1,14 @@
 {
-  "name": "te2d",
+  "name": "scalar_transverse_electric_2d",
   "task_type": "develop",
   "kind": "standalone",
-  "task_book": "projects/te2d/development-task.md",
+  "task_book": "projects/fdfd/scalar_transverse_electric_2d/development-task.md",
   "source": {
-    "path": "agent",
+    "path": "frameworks/EM-Kernel-Lib",
     "identity": "填写实际父版本 commit 或源码哈希"
   },
   "budget": {
-    "max_candidates": 4,
+    "timed_implementations": 1,
     "max_checks": 8,
     "max_seconds": 600,
     "enforcement": "由当前 agent 记录开发预算；没有自动 develop 执行器"
@@ -21,7 +21,7 @@
     "reference": "填写独立参考、来源、版本和实际用途",
     "precision": "填写有依据的容差与适用规模",
     "target": "NVIDIA RTX 4060 Ti，运行前核对映射和环境",
-    "acceptance": "构建、独立参考、物理与边界、实际调用和必要回归；首版性能只记录，不要求必须加速"
+    "acceptance": "构建、独立参考、物理与边界、实际调用和必要回归；正确性通过后执行首版单版本计时、核时间测量与有效性能计算，仅记录交付实现的绝对性能及缺项"
   },
   "format": "em-development-planning-v1",
   "role": "Coding-agent planning record; not a develop CLI or optimize input"

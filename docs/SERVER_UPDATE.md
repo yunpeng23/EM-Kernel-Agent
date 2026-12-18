@@ -30,7 +30,7 @@ Python/依赖要求见 [RUNNING.md](RUNNING.md)。记录实际测试数量、跳
 ```bash
 nvidia-smi
 python -m agent doctor --backend cuda
-python -m agent validate --operator te2d --backend cuda
+python -m agent validate --operator fdfd.scalar_transverse_electric_2d --backend cuda
 EM_KERNEL_TEST_CUDA=1 python -B -m unittest discover -s tests -v
 ```
 
@@ -41,9 +41,10 @@ EM_KERNEL_TEST_CUDA=1 python -B -m unittest discover -s tests -v
 读取对应开发/优化任务与已有报告，定位未完成阶段和被测版本。先确认契约、workload、设备、预算与窗口，再执行，例如：
 
 ```bash
-python projects/te2d/bench/benchmark.py --backend cuda
+# 单版本开发测量，默认小、中、大三档
+python frameworks/EM-Kernel-Lib/benchmark/fdfd/bench_scalar_transverse_electric_2d.py --backend cuda
 # 需要独立工作副本时，目标不能已存在
-python tools/prepare_framework_workspace.py --operator te2d --experiment optimize-02
+python tools/prepare_framework_workspace.py --operator fdfd.scalar_transverse_electric_2d --experiment optimize-02
 ```
 
 实验副本不会自动加载；需按 [FRAMEWORK_PROJECTS.md](FRAMEWORK_PROJECTS.md)接入真实入口。CLI 输出目录按 task.name 决定，实际参数与证据以新 run 为准。

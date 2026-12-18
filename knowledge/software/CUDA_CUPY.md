@@ -2,7 +2,7 @@
 
 适用：NVIDIA 后端和三个首批算子；整理日期 2026-12-16。状态：实现与官方 API 记录，CUDA 路径待真实设备验证。
 
-`Backend('cuda')` 显式要求可用 CuPy/CUDA，无设备时报错。RawKernel 从 agent/cuda_kernels.cu 编译，float/double 与 complex<float>/complex<double> 对应；索引和尺寸传 np.int64，实系数传匹配精度的 NumPy scalar。不开 fast math。
+`Backend('cuda')` 显式要求可用 CuPy/CUDA，无设备时报错。RawKernel 从 frameworks/EM-Kernel-Lib/src/ 下对应的 .cu 文件 编译，float/double 与 complex<float>/complex<double> 对应；索引和尺寸传 np.int64，实系数传匹配精度的 NumPy scalar。不开 fast math。
 
 输入准备转为连续 C 布局；CUDA kernel 不接收任意 stride。传输、布局准备不计入性能。CSR 数组保持 int64，CuPy 库矩阵首次调用建立后复用；库内部可能采用兼容的索引表示。
 

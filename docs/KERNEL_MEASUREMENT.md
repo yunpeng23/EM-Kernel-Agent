@@ -21,15 +21,23 @@
 
 当前不含整求解器、端到端传输、网格生成和 I/O。需要时另做实验。实现见 `agent/measurement.py` 和 `agent/backends.py`。
 
-## 3. 正确性、预热和配对
+## 3. 正确性与分阶段计时
 
-先验证基线，再验证候选的固定检查集、物理检查和实际 benchmark 输入；失败候选拒绝，不采性能判收益。
+开发阶段只对本次交付的一个实现计时。独立参考只用于正确性验证。禁止启动基线与候选的配对测量、计算加速比或生成候选排名和推荐。该约束覆盖开发任务、计时、自动摘要和交付报告。
 
-任务显式规定 warmup/repeats/batch。每 case 两者预热后同步；每 repeat 随机选择基线/候选先后，顺序和两套耗时存 JSON。固定种子复现安排，不保证系统调度一致。
+未指定测试负载时，开发 bench 默认按小、中、大三档分别验证和计时。各算子在框架内定义适合自身的尺寸，二维标量横电算子依次为 512×512、2048×2048、4096×4096。明确指定的规格优先，不自动补齐其他档位。
+
+框架 benchmark 通过 `tools/bench_operator.py` 调用 `agent.workflow.benchmark`，只测注册的默认实现或 `--implementation` 指定的一个实现。规格优先级为重复传入的 `--shape`、`--task` 文件的 `cases`、框架默认三档。`--profile` 仅用于独立诊断。优化任务确认后通过 `python -m agent optimize` 执行配对搜索。
+
+仅在优化任务确认后，固定基线与候选的源码身份，在相同设备、输入和计时窗口下采集配对样本。加速比只列在优化报告的性能测试部分。整算子和核函数分别比较，禁止跨窗口相除。缺少可比样本时标记未测，不使用历史单版本中位数拼算。
+
+开发只测交付实现，优化依次测基线和候选。分别验证固定检查集、物理检查和实际 benchmark 输入；失败候选拒绝，不采性能判收益。
+
+任务显式规定 warmup/repeats/batch。开发阶段预热后重复采样单一版本。优化阶段每 case 两者预热后同步；每 repeat 随机选择基线/候选先后，顺序和两套耗时存 JSON。固定种子复现安排，不保证系统调度一致。
 
 不能只挑最快一次或有收益规格。更改 batch、缓存或工作集后另作比较，首次与稳态分开；重复小 batch 不等同实际调用分布。
 
-## 4. 汇总公式与推荐
+## 4. 优化阶段的加速比与推荐
 
 规格 $i$ 的配对耗时为 $b_{ij}$、$c_{ij}$：
 
@@ -48,7 +56,21 @@ $$
 
 零、负数、非有限时间不可用于收益。突跳、顺序效应、驱动错误、热节流或进程干扰需保存样本调查，不能隐去规则删除慢样本或将失败 run 改成功。
 
-### 5.1 核心指标
+### 5.1 基础测量与计算
+
+开发阶段只汇总单一交付版本各规格的 event、同步 host 时间和离散程度，再用 CUPTI 活动时间戳或独立 NCU 测核时间，注明采样范围与来源。按核时间中位数 $t$（秒）、算法有效运算量 $F$（FLOP）和逻辑访存量 $B$（字节）计算以下指标。
+
+| 指标 | 计算与限制 |
+| --- | --- |
+| 有效带宽 | $B/(10^9 t)$ GB/s |
+| 算法计算强度 | $F/B$ FLOP/B |
+| 有效算力 | $F/(10^9 t)$ GFLOP/s |
+| 有效算力利用率 | 有效算力除以同精度参考算力峰值，按百分比表示 |
+| 逻辑带宽／显存峰值 | 有效带宽除以显存峰值，按百分比表示。缓存复用时可超过 100%，不能当作实际 DRAM 利用率 |
+
+说明复数运算、常数项、索引和重复访问的计数约定，记录峰值来源。分子与计时范围必须一致，缺失输入则不计算。多核算子若按整算子 event 推导，必须单列口径。基础测量不依赖计数器权限。
+
+#### 可选硬件计数器指标
 
 普通运行按第 2–4 节判断整次算子收益。另起进程用 NVIDIA Nsight Compute（NCU）诊断每个核函数。当前 Python 执行器只自动保存普通计时。两次实验绑定相同设备、源码身份、实现 ID、输入、精度、布局和 launch 参数。
 
@@ -66,6 +88,8 @@ FP32 标量指令计数取下方三个 pred-on 指标，$F=N_{FADD}+N_{FMUL}+2N_
 
 ### 5.2 NCU 独立采集
 
+此项为可选的硬件诊断。
+
 确认任务和预算后，先核对工具、GPU 映射和权限。下例为本机 WSL 的 CUDA 12.6 路径，其他环境按实际安装替换。
 
 ```bash
@@ -77,17 +101,30 @@ nvidia-smi
 "$NCU" --query-metrics --chips ad106 --query-metrics-mode all
 ```
 
-选单个实现、规格和 seed。使用独立 bench 入口完成输入准备、正确性检查、JIT、预热和同步后，用 NVTX push/pop 范围 `op` 仅包住一次目标调用，例如 CuPy 的 `cp.cuda.nvtx.RangePush("op")` 与 `RangePop()`，最后同步。每个进程只标记一次，基线与候选分别执行。已有 TE2D benchmark 是配对执行器，未设置此标记，不能直接套用。以下 Bash 命令模板要求先指定已加标记的 BENCH 路径及新建独立证据目录 OUT，参数按该入口填写。
+以下示例只运行单实现 NCU 诊断。在仓库根目录激活环境，设置 RUN 指向已核对的普通计时目录，确认 task.json 符合当前入口的输入格式。核对设备、实现、源码与输入，禁止为生成诊断配置而启动优化搜索。
 
 ```bash
-: "${BENCH:?需指定单实现入口}" "${OUT:?需指定独立证据目录}"
+PROJECT=projects/fdfd/scalar_transverse_electric_2d
+BENCH="$PROJECT/experiments/experiment-develop-01/benchmark/fdfd/bench_scalar_transverse_electric_2d.py"
+: "${RUN:?请设置已核对的运行目录}"
+OUT="$RUN/ncu-01"
+mkdir "$OUT" || exit 1
+NCU=$(command -v ncu)
 metrics=gpu__time_duration.sum,dram__bytes_read.sum,dram__bytes_write.sum
 metrics+=,dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed
 metrics+=,smsp__sass_thread_inst_executed_op_fadd_pred_on.sum,smsp__sass_thread_inst_executed_op_fmul_pred_on.sum,smsp__sass_thread_inst_executed_op_ffma_pred_on.sum
-"$NCU" --nvtx --nvtx-include 'op/' --metrics "$metrics" --clock-control none \
-  --export "$OUT/profile" python "$BENCH" &&
-"$NCU" --import "$OUT/profile.ncu-rep" --page raw --csv --print-units base > "$OUT/raw.csv"
+for i in 0 1; do
+  for repeat in 1 2 3; do
+    file="$OUT/case$i-$repeat"
+    "$NCU" --nvtx --nvtx-include 'op/' --metrics "$metrics" --clock-control none \
+      --cache-control all --export "$file" python "$BENCH" --backend cuda \
+      --task "$RUN/task.json" --profile cuda_b256 --case-index "$i" > "$file.log" 2>&1 || exit 1
+    "$NCU" --import "$file.ncu-rep" --page raw --csv --print-units base > "$file.csv" || exit 1
+  done
+done
 ```
+
+`--profile` 使用零基规格下标，先执行独立参考检查、预热和同步，然后在 NVTX `op` 中只标记目标实现，默认一次调用。独立采集时替换实现 ID 和规格范围。重试另建递增的诊断子目录。若 NCU 无权限，可用 CUPTI 活动记录的 GPU 起止时间测核时间，使用 `--profile-calls` 指定重复数，核实实际启动数并排除验证与预热。该方法不提供 DRAM 和指令计数。普通计时与诊断时间不得混算。
 
 检查范围内的 kernel 名、launch 数、grid/block、stream 和单位。保存命令、版本、报告、CSV、重放次数、缓存控制与频率状态。NCU 重放和缓存刷新会改变负载，短 kernel 应独立重复并报告离散程度。多 kernel 的串行范围可汇总同口径字节和 FLOP 后再求比值，禁止直接平均百分比；存在并发时分 kernel 展示，时间之和不能代表算子延迟。无匹配 launch、指标缺失或权限错误须报告具体原因，禁止填零或纳入正常配对样本。
 
@@ -97,8 +134,8 @@ metrics+=,smsp__sass_thread_inst_executed_op_fadd_pred_on.sum,smsp__sass_thread_
 
 ## 6. 预算、记录与边界
 
-预算在设备准备、源码快照、环境收集之后开始；验证/reference、预热、采样消耗预算。在阶段和样本间检查，不能抢占当前 native 调用、kernel 或 JIT，不是硬超时、显存限额或隔离。候选和输入规模另有限制。
+预算在设备准备、源码清单、环境收集之后开始；验证/reference、预热、采样消耗预算。在阶段和样本间检查，不能抢占当前 native 调用、kernel 或 JIT，不是硬超时、显存限额或隔离。候选和输入规模另有限制。
 
-每 run 保存任务、源码、环境、验证、样本和汇总，期间源码变化使本次失效。锁按任务名生效，不同项目锁不保证共享 GPU 独占。`knowledge/measurement_policy.json` 不自动合并到任务，实际以归档 task.json 为准。
+每 run 保存任务、源码路径及哈希、环境、验证、样本和汇总，期间源码变化使本次失效。锁按任务名生效，不同项目锁不保证共享 GPU 独占。`knowledge/measurement_policy.json` 不自动合并到任务，实际以归档 task.json 为准。
 
-本机 CPU 已运行，NVIDIA 编译/数值/性能仍待目标设备。API 依据：[CuPy 性能说明](https://docs.cupy.dev/en/stable/user_guide/performance.html)、[RawKernel](https://docs.cupy.dev/en/stable/reference/generated/cupy.RawKernel.html)。
+设备验证状态以实际算子的开发报告和运行证据为准。API 依据：[CuPy 性能说明](https://docs.cupy.dev/en/stable/user_guide/performance.html)、[RawKernel](https://docs.cupy.dev/en/stable/reference/generated/cupy.RawKernel.html)。

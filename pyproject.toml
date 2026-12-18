@@ -17,7 +17,22 @@ cuda13 = ["cupy-cuda13x>=14"]
 em-kernel-agent = "agent.workflow:main"
 
 [tool.setuptools]
-packages = ["agent"]
+package-dir = {emkernels = "frameworks/EM-Kernel-Lib"}
+
+packages = [
+  "agent",
+  "emkernels",
+  "emkernels.benchmark",
+  "emkernels.ops",
+  "emkernels.registry",
+  "emkernels.test",
+  "emkernels.benchmark.fdfd",
+  "emkernels.ops.fdfd",
+  "emkernels.ops.linalg",
+  "emkernels.ops.fdtd",
+  "emkernels.registry.fdfd",
+  "emkernels.test.fdfd"
+]
 
 [tool.setuptools.package-data]
-agent = ["*.cu"]
+emkernels = ["src/*/*.cu", "include/*/*.cuh"]

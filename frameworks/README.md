@@ -1,5 +1,7 @@
 # 框架配置与本地接入
 
+[EM-Kernel-Lib 独立算子框架](EM-Kernel-Lib/README.md)按数值方法与算子全名组织调用、源码、测试和注册。
+
 frameworks/configs/em-kernels.json 描述本地算子实现，不触发克隆、环境创建或远端执行。后续接入真实 FEM/FDTD 求解器时，可在此登记源码、版本、接口与测试入口，由同一 agent 显式接入。
 
 实验布局、实际命令、源码清单与 Git 边界见 [FRAMEWORK_PROJECTS.md](../docs/FRAMEWORK_PROJECTS.md)。

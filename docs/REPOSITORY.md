@@ -17,6 +17,6 @@ git ls-remote origin refs/heads/main
 
 仓库包含源码、任务、完整流程与规范、模板、分类知识库和必要检查摘要。排除凭据、环境、缓存、无关归档和临时 runs。
 
-当前 CPU 测试通过；CUDA 测试需要显式启用且本机跳过，NVIDIA 编译、数值与性能仍待目标机器验证。源码发布、独立评审、人工采纳和 GPU 验证是不同事实，不从推送推断验收。
+二维标量横电算子已在 RTX 4060 Ti 上完成 CUDA 数值验证和单版本性能测量，范围及限制见[开发报告](../projects/fdfd/scalar_transverse_electric_2d/reports/develop/development-01.md)。源码发布、独立评审、人工采纳和 GPU 验证是不同事实，不从推送推断验收。
 
-完整本机 runs 不随 Git；docs/checks/ 保存选定 CPU JSON 与检查摘要，历史路径说明见 [IMPLEMENTATION.md](IMPLEMENTATION.md)。其他机器准备独立环境后按 [SERVER_UPDATE.md](SERVER_UPDATE.md)核对真实任务与目标设备。
+完整本机 runs 不随 Git；文档中仅引用证据位置，归档规则见 [IMPLEMENTATION.md](IMPLEMENTATION.md)。其他机器准备独立环境后按 [SERVER_UPDATE.md](SERVER_UPDATE.md)核对真实任务与目标设备。

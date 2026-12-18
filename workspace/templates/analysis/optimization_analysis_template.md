@@ -14,13 +14,7 @@
 
 ### 2.1 性能指标
 
-当前主指标为 CUDA event 与同步 host 时间，硬件计数和 ISA 由额外工具实际采集后填写。每行对应一个 shape、dtype 和计时范围。表前注明设备、run、预热次数、有效样本数、统计量及原始数据路径。历史数据标注版本，缺项填“未采集”或“不可换算”。
-
-| 规格 / 实现 / launch | event / host µs（整算子） | kernel µs | DRAM 读 / 写 B | DRAM GB/s | FLOP/B | GFLOP/s | 算力 / DRAM / SM 利用率 % |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 待填写 | — | — | — | — | — | — | — |
-
-按 docs/KERNEL_MEASUREMENT.md 分列普通计时与 NCU 诊断，标注计数覆盖、峰值分母、单位和报告路径。逻辑字节、有效带宽与算法 FLOP 单列估算。
+性能测量数据与 NCU 输出保存在项目 runs/。此处写 run 链接、适用 workload、瓶颈判断、反证和未采集项，不复制指标表或日志。计数口径见 docs/KERNEL_MEASUREMENT.md。
 
 ### 2.2 ISA 静态分析（按需）
 

@@ -1,0 +1,30 @@
+{
+  "name": "scalar_transverse_electric_2d",
+  "operator": "fdfd.scalar_transverse_electric_2d",
+  "backend": "cuda",
+  "dtype": "complex64",
+  "cases": [
+    [
+      257,
+      383
+    ],
+    [
+      512,
+      512
+    ]
+  ],
+  "seed": 20261216,
+  "budget": {
+    "max_candidates": 5,
+    "max_seconds": 600
+  },
+  "measurement": {
+    "warmup": 5,
+    "repeats": 9,
+    "batch": 10
+  },
+  "acceptance": {
+    "min_speedup": 1.05,
+    "max_regression": 0.05
+  }
+}

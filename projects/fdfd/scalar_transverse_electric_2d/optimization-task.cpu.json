@@ -1,0 +1,30 @@
+{
+  "name": "scalar_transverse_electric_2d",
+  "operator": "fdfd.scalar_transverse_electric_2d",
+  "backend": "numpy",
+  "dtype": "complex64",
+  "cases": [
+    [
+      17,
+      23
+    ],
+    [
+      32,
+      31
+    ]
+  ],
+  "seed": 20261216,
+  "budget": {
+    "max_candidates": 5,
+    "max_seconds": 120
+  },
+  "measurement": {
+    "warmup": 2,
+    "repeats": 9,
+    "batch": 3
+  },
+  "acceptance": {
+    "min_speedup": 1.05,
+    "max_regression": 0.05
+  }
+}

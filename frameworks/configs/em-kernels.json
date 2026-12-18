@@ -1,10 +1,11 @@
 {
   "name": "em-kernels",
   "kind": "local",
-  "source": "agent",
+  "source": "frameworks/EM-Kernel-Lib",
+  "framework_sources": {"fdfd.scalar_transverse_electric_2d": "frameworks/EM-Kernel-Lib"},
   "operators": [
     "csr_spmv",
-    "te2d",
+    "fdfd.scalar_transverse_electric_2d",
     "yee_e"
   ],
   "backends": [

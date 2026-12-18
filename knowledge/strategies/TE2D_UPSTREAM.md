@@ -20,7 +20,7 @@
 
 [knl_fields_updates.py 第 20–33 行](https://github.com/gprMax/gprMax/blob/93d2c2ba558892c6637b15e786cf7894efc9c373/gprMax/cuda_opencl/knl_fields_updates.py#L20-L33) 在 CUDA 入口区分只读输入和可写场，使用 `__restrict__` 声明访问约束。编译器据此有机会复用加载值。保留更多值也可能增大寄存器压力。
 
-本地 [te2d 核函数](../../agent/cuda_kernels.cu) 输入已有 const，输出由 raw_candidate 单独分配。建议最先单独验证对独立输出增加无别名声明的价值。先核查所有真实调用方，禁止对可能重叠的写路径作此承诺。对照相同 block、输入和精度的原融合核，检查编译后加载、寄存器与溢出，再看 event 和 NCU 时间。若生成指令相同或无可靠收益，保留当前声明。
+本地 [te2d 核函数](../../frameworks/EM-Kernel-Lib/src/fdfd/scalar_transverse_electric_2d.cu) 输入已有 const，输出由 raw_candidate 单独分配。建议最先单独验证对独立输出增加无别名声明的价值。先核查所有真实调用方，禁止对可能重叠的写路径作此承诺。对照相同 block、输入和精度的原融合核，检查编译后加载、寄存器与溢出，再看 event 和 NCU 时间。若生成指令相同或无可靠收益，保留当前声明。
 
 ## gprMax · 固定布局下的索引与差分融合
 
@@ -34,4 +34,4 @@
 
 ## 验证顺序
 
-先完成[开发验收](../../projects/te2d/development-task.md)，再按[已拟定的优化范围](../../projects/te2d/optimization-task.md)建立对照。以上新机制均需另行确认。每次只变一个因素，保留退化维度、周期边界、复数精度、独立 reference 与 Fourier 检查。[测量协议](../../docs/KERNEL_MEASUREMENT.md)中的普通配对与 NCU 诊断分别留证。相对原融合核的消融结果与相对 array_roll 的总收益分开记录。
+先完成[开发验收](../../projects/fdfd/scalar_transverse_electric_2d/development-task.md)，再按[已拟定的优化范围](../../projects/fdfd/scalar_transverse_electric_2d/optimization-task.md)建立对照。以上新机制均需另行确认。每次只变一个因素，保留退化维度、周期边界、复数精度、独立 reference 与 Fourier 检查。[测量协议](../../docs/KERNEL_MEASUREMENT.md)中的普通配对与 NCU 诊断分别留证。相对原融合核的消融结果与相对 array_roll 的总收益分开记录。

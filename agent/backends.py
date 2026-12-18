@@ -1,7 +1,6 @@
 """Explicit NumPy CPU and NVIDIA CUDA execution; never silently fall back."""
 import os
 import platform
-from pathlib import Path
 import sys
 import numpy as np
 
@@ -11,7 +10,6 @@ class Backend:
         self.name = name
         self.device = device
         self.xp = np
-        self._kernels = {}
         if name == 'cuda':
             try:
                 import cupy as cp
@@ -54,36 +52,3 @@ class Backend:
                        free_total_memory=list(cp.cuda.runtime.memGetInfo()),
                        gpu_exclusivity='not established; verify on the target before interpreting performance')
         return out
-
-    def raw_candidate(self, operator, block):
-        def run(a, p):
-            cp = self.xp
-            primary = a[{'csr_spmv': 'data', 'te2d': 'u', 'yee_e': 'e'}[operator]]
-            precision = 'float' if primary.dtype in (np.dtype('float32'), np.dtype('complex64')) else 'double'
-            key = (operator, precision)
-            if key not in self._kernels:
-                source = Path(__file__).with_name('cuda_kernels.cu').read_text(encoding='utf-8')
-                source = source.replace('REAL_TYPE', precision)
-                self._kernels[key] = cp.RawKernel(source, operator, options=('--std=c++17',))
-            scalar = np.float32 if precision == 'float' else np.float64
-            if operator == 'csr_spmv':
-                n = len(a['indptr']) - 1
-                out = cp.empty(n, dtype=primary.dtype)
-                args = (a['data'], a['indices'], a['indptr'], a['x'], out, np.int64(n))
-            elif operator == 'te2d':
-                nx, nz = a['u'].shape
-                n = nx * nz
-                out = cp.empty_like(primary)
-                args = (a['u'], a['sigma'], a['epsilon'], out, np.int64(nx), np.int64(nz),
-                        scalar(p['spacing'][0]), scalar(p['spacing'][1]), scalar(p['omega']), scalar(p['mu']))
-            else:
-                nx, ny, nz = a['e'].shape[1:]
-                n = 3 * nx * ny * nz
-                out = cp.empty_like(primary)
-                args = (a['e'], a['h'], a['sigma'], a['epsilon'], out,
-                        np.int64(nx), np.int64(ny), np.int64(nz),
-                        *(scalar(s) for s in p['spacing']), scalar(p['dt']))
-            if n:
-                self._kernels[key](((n + block - 1) // block,), (block,), args)
-            return out
-        return run
