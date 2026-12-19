@@ -5,12 +5,16 @@
   "dtype": "complex64",
   "cases": [
     [
-      257,
-      383
-    ],
-    [
       512,
       512
+    ],
+    [
+      2048,
+      2048
+    ],
+    [
+      4096,
+      4096
     ]
   ],
   "seed": 20261216,
@@ -26,5 +30,12 @@
   "acceptance": {
     "min_speedup": 1.05,
     "max_regression": 0.05
-  }
+  },
+  "baseline": "cuda_b256",
+  "device": 0,
+  "candidates": [
+    "cuda_b64",
+    "cuda_b128",
+    "cuda_b512"
+  ]
 }

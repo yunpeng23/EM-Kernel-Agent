@@ -4,10 +4,14 @@
 
 | 分类 | 入口 | 内容及状态 |
 | --- | --- | --- |
-| 硬件 | [NVIDIA 基础与设备档案](hardware/NVIDIA.md) | 架构约束、设备记录方法；RTX 4060 Ti（AD106）已识别，无 GPU 性能证据 |
+| 硬件 | [NVIDIA 基础与设备档案](hardware/NVIDIA.md) | 架构约束、设备记录方法；RTX 4060 Ti（AD106）已有项目级 GPU 测量，详见首轮报告 |
 | 软件 | [CUDA / CuPy](software/CUDA_CUPY.md) | 后端、RawKernel ABI、dtype、驻留与版本 |
 | 软件 | [排错](software/TROUBLESHOOTING.md) | 环境、布局、复数、边界和计时 |
 | 测量 | [默认协议](measurement_policy.json)、[实际口径](../docs/KERNEL_MEASUREMENT.md) | event/host 分离，任务配置和原始样本 |
+| 优化策略 | [CUDA 数据读取和缓存](strategies/CUDA_MEMORY.md) | 向量化、打包、合并访问、滑窗、shuffle、共享内存与异步搬运 |
+| 优化策略 | [CUDA 计算与调度](strategies/CUDA_COMPUTE.md) | 融合、循环展开、索引、Tensor Core、Graph 和流水线 |
+| 参考 | [NVIDIA FDTD3d 源码](../projects/fdfd/scalar_transverse_electric_2d/reference/README.md) | CUDA Samples v12.5，sm_89 编译通过 |
+| 项目证据 | [首轮报告](../projects/fdfd/scalar_transverse_electric_2d/reports/optimize/optimization-01.md) | 五个方向均未达标，勿重复相同条件的搜索 |
 | 优化策略 | [电磁策略](strategies/EM_OPTIMIZATION.md) | CSR、stencil、Yee 的机制与待验证假设 |
 | 优化策略 | [TE2D 外部源码调研](strategies/TE2D_UPSTREAM.md) | gprMax 与 Meep 的实现方法、适用条件和反例，待本机实测 |
 | 参考 | [电磁与数值来源](references/ELECTROMAGNETICS.md) | Yee、CSR 和项目独立 reference 的用途与限制 |

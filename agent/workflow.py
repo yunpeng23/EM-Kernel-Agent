@@ -157,8 +157,11 @@ def optimize(spec, root=None):
     backend = Backend(spec['backend'], spec.get('device', 0))
     backend.operator = spec['operator']
     available = candidates(spec['operator'], backend)
-    baseline = available[0]
-    options = available[1:]
+    baseline_id = spec.get("baseline", available[0].name)
+    baseline = next((c for c in available if c.name == baseline_id), None)
+    if baseline is None:
+        raise ValueError("unavailable baseline: " + baseline_id)
+    options = [c for c in available if c.name != baseline_id]
     if 'candidates' in spec:
         by_name = {c.name: c for c in options}
         if any(name not in by_name for name in spec['candidates']):

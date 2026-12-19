@@ -8,7 +8,7 @@
 
 开发：任务 → 复用与接口 → 实现和验证 → 开发报告 → 独立评审 → 可选讲解 → 按授权发布。优化：任务与基线 → 分析 → 候选机制 → 正确性和实验 → 评审 → 汇总 → 可选讲解 → 按授权发布。失败返回前一阶段，不能跳过检查后补“通过”。
 
-分析可先写假设和证据缺口。方向未定不填造候选；实验、评审、讲解和发布在实际发生时记录，不建立一排空报告，不用计划冒充结果。
+实现前先形成基准分析报告，按优先级建立多个候选方案。优化汇总覆盖全部候选，含未执行项及原因。 优化汇总表包含“主要改动”列，每个候选用一至两句话描述实际机制、代码或参数变化及关键适用条件，链接详细实验与评审。方向未定不填造候选；实验、评审、讲解和发布在实际发生时记录，不建立一排空报告，不用计划冒充结果。
 
 ## 2. 阶段目录与模板对应
 
@@ -23,7 +23,7 @@
 | 开发讲解（可选） | `reports/develop/development-teach-XX.md` | `teach/development_teach_template.md` |
 | 优化分析 | `analysis/optimization-analysis-XX.md` | `analysis/optimization_analysis_template.md` |
 | 候选机制 | `candidates/<候选>/README.md` | `optimization/candidate_template.md` |
-| 实验报告 | `candidates/<候选>/experiment-XX.md` | `optimization/optimization_experiment_template.md` |
+| 候选实现与实验报告 | `candidates/<候选>/experiment-XX.md` | `optimization/optimization_experiment_template.md` |
 | 优化评审 | `candidates/<候选>/review-XX.md` | `review/optimization_review_template.md` |
 | 优化讲解（可选） | `candidates/<候选>/teach-XX.md` | `teach/optimization_teach_template.md` |
 | 讲解汇总（可选） | `reports/optimize/optimization-teach-summary.md` | `teach/optimization_teach_summary_template.md` |

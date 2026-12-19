@@ -4,6 +4,8 @@
 
 优化实验报告使用项目 `candidates/candidate-XX/experiment-XX.md`，独立评审使用 `candidates/candidate-XX/review-XX.md`；源码在 experiments/，手工证据在 runs/optimize/，当前执行器证据在实际 runs/<run>/，不在框架 results/ 写 Agent 报告。
 
+生成每个候选方案时，在对应的 `candidates/candidate-XX/` 下同时写入 `README.md` 和 `change.patch`。补丁使用相对直接父版本源码根目录的 Git diff，覆盖新增文件。README 链接补丁并标明父版本、应用目录、预览或实测状态。纯参数候选附实际参数差异。每次在干净的临时父版本副本上运行 `git apply --check` 并应用核对。实验后按实际源码刷新补丁，保留已归档版本和运行身份。
+
 ## 1. 身份与状态
 
 - 根基准、实际父版本及源码身份、依赖候选及其验证状态：
@@ -16,7 +18,7 @@
 ## 3. 具体改动
 
 - 用具体输入对比原方案与新方案；单一主要机制及随之变化的因素：
-- 修改文件、预览 diff 或实现路径、版本及哈希；预览不等于已构建实现：
+- 修改文件、[改动补丁](change.patch) 或实现路径、版本及哈希；预览不等于已构建实现：
 
 ## 4. 正确性条件
 

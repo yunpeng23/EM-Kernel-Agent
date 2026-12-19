@@ -1,0 +1,75 @@
+candidate-08 actual experiment; parent experiments/experiment-optimize-02+05
+
+diff --git a/ops/fdfd/scalar_transverse_electric_2d.py b/ops/fdfd/scalar_transverse_electric_2d.py
+index fe9e1ce..1831550 100644
+--- a/ops/fdfd/scalar_transverse_electric_2d.py
++++ b/ops/fdfd/scalar_transverse_electric_2d.py
+@@ -10,7 +10,7 @@ NAME = 'scalar_transverse_electric_2d'
+ @lru_cache(maxsize=None)
+ def _kernel(precision, variant=False):
+     import cupy as cp
+-    source = (ROOT / 'src' / 'fdfd' / ('tile.cu' if variant == 'tile' else 'candidate.cu' if variant else NAME + '.cu')).read_text()
++    source = (ROOT / 'src' / 'fdfd' / ('opt08.cu' if variant == 'edge' else 'tile.cu' if variant == 'tile' else 'candidate.cu' if variant else NAME + '.cu')).read_text()
+     return cp.RawKernel(source, NAME, options=('--std=c++17', '-I' + str(ROOT / 'include'),
+                                                '-DREAL_TYPE=' + precision))
+ 
+@@ -68,10 +68,12 @@ def scalar_transverse_electric_2d(u, sigma, epsilon, spacing, omega, mu, *,
+                               dict(spacing=spacing, omega=omega, mu=mu), xp,
+                               implementation == 'array_slices')
+     block = blocks[implementation]
+-    kernel = _kernel('float' if scalar is np.float32 else 'double', 'tile' if implementation == 'cuda_opt05' else implementation == 'cuda_opt02')
++    if implementation == 'cuda_opt08' and u.shape[0] > 65535 * 8:
++        implementation = 'cuda_b256'
++    kernel = _kernel('float' if scalar is np.float32 else 'double', 'edge' if implementation == 'cuda_opt08' else 'tile' if implementation == 'cuda_opt05' else implementation == 'cuda_opt02')
+     out = xp.empty_like(u)
+     nx, nz = u.shape
+-    grid, threads = (((nz+31)//32,(nx+7)//8),(32,8)) if implementation in ("cuda_opt02", "cuda_opt05") else (((u.size+block-1)//block,), (block,))
++    grid, threads = (((nz+31)//32,(nx+7)//8),(32,8)) if implementation in ("cuda_opt02", "cuda_opt05", "cuda_opt08") else (((u.size+block-1)//block,), (block,))
+     kernel(grid, threads,
+            (u, sigma, epsilon, out, np.int64(nx), np.int64(nz),
+             scalar(spacing[0]), scalar(spacing[1]), scalar(omega), scalar(mu)))
+diff --git a/registry/fdfd/scalar_transverse_electric_2d.py b/registry/fdfd/scalar_transverse_electric_2d.py
+index 619db46..47ac82a 100644
+--- a/registry/fdfd/scalar_transverse_electric_2d.py
++++ b/registry/fdfd/scalar_transverse_electric_2d.py
+@@ -7,6 +7,8 @@ defaults = {'numpy': 'array_roll', 'cuda': 'cuda_b256'}
+ blocks = {f'cuda_b{n}': n for n in (64, 128, 256, 512)}
+ 
+ 
++blocks['cuda_opt08'] = 256
++
+ @lru_cache(maxsize=2)
+ def implementations(backend):
+     if backend not in defaults:
+diff --git a/src/fdfd/opt08.cu b/src/fdfd/opt08.cu
+new file mode 100644
+index 0000000..779d893
+--- /dev/null
++++ b/src/fdfd/opt08.cu
+@@ -0,0 +1,26 @@
++#include "fdfd/scalar_transverse_electric_2d.cuh"
++
++extern "C" __global__ void scalar_transverse_electric_2d(
++    const C* u, const R* sigma, const R* eps, C* out,
++    long long nx, long long nz, R dx, R dz, R omega, R mu) {
++    __shared__ C tile[340];
++    int x=threadIdx.x, y=threadIdx.y;
++    long long row=(long long)blockIdx.y*8, col=(long long)blockIdx.x*32;
++    int h=(int)min(8LL,nx-row), w=(int)min(32LL,nz-col);
++    if (x < w && y < h) {
++        const long long i = row + y, k = col + x;
++        const int t = (y + 1) * 34 + x + 1;
++        tile[t] = u[i * nz + k];
++        if (y == 0) tile[t - 34] = u[(i ? i - 1 : nx - 1) * nz + k];
++        if (y == h - 1) tile[t + 34] = u[(i + 1 == nx ? 0 : i + 1) * nz + k];
++        if (x == 0) tile[t - 1] = u[i * nz + (k ? k - 1 : nz - 1)];
++        if (x == w - 1) tile[t + 1] = u[i * nz + (k + 1 == nz ? 0 : k + 1)];
++    }
++    __syncthreads();
++    if(y>=h || x>=w)return;
++    long long q=(row+y)*nz+col+x;
++    int a=(y+1)*34+x+1;
++    C lap=(tile[a-34]-R(2)*tile[a]+tile[a+34])/(dx*dx)
++         +(tile[a-1]-R(2)*tile[a]+tile[a+1])/(dz*dz);
++    out[q]=-lap+C(-omega*omega*mu*eps[q],omega*mu*sigma[q])*tile[a];
++}

@@ -25,7 +25,7 @@
 - 实际调用方、现有实现/库、需改范围、回退和不支持项。
 - 开发验收或优化门槛、workload、计时窗口、预算、产物与已有授权。
 
-任务书生成与启动统一使用 README 的 1A/1B 或 4A/4B。编写后停止，人工确认本版再执行。旧项目可供查阅，但不能把周期边界或归一化参数自动套到真实地球物理求解器。
+任务书生成与启动统一使用 [开发阶段提示词](../workspace/templates/development/development_prompts.md)或[优化阶段提示词](../workspace/templates/optimization/optimization_prompts.md)。编写后停止，人工确认本版再执行。旧项目可供查阅，但不能把周期边界或归一化参数自动套到真实地球物理求解器。
 
 ## 3. 正确性参考与性能基线
 

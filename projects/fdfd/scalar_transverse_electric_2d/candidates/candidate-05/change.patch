@@ -1,0 +1,69 @@
+candidate-05 | 实际实验 | parent: experiments/experiment-optimize-02
+
+diff --git a/ops/fdfd/scalar_transverse_electric_2d.py b/ops/fdfd/scalar_transverse_electric_2d.py
+index bb66380..fe9e1ce 100644
+--- a/ops/fdfd/scalar_transverse_electric_2d.py
++++ b/ops/fdfd/scalar_transverse_electric_2d.py
+@@ -10,7 +10,7 @@ NAME = 'scalar_transverse_electric_2d'
+ @lru_cache(maxsize=None)
+ def _kernel(precision, variant=False):
+     import cupy as cp
+-    source = (ROOT / 'src' / 'fdfd' / ('candidate.cu' if variant else NAME + '.cu')).read_text()
++    source = (ROOT / 'src' / 'fdfd' / ('tile.cu' if variant == 'tile' else 'candidate.cu' if variant else NAME + '.cu')).read_text()
+     return cp.RawKernel(source, NAME, options=('--std=c++17', '-I' + str(ROOT / 'include'),
+                                                '-DREAL_TYPE=' + precision))
+ 
+@@ -68,10 +68,10 @@ def scalar_transverse_electric_2d(u, sigma, epsilon, spacing, omega, mu, *,
+                               dict(spacing=spacing, omega=omega, mu=mu), xp,
+                               implementation == 'array_slices')
+     block = blocks[implementation]
+-    kernel = _kernel('float' if scalar is np.float32 else 'double', implementation == 'cuda_opt02')
++    kernel = _kernel('float' if scalar is np.float32 else 'double', 'tile' if implementation == 'cuda_opt05' else implementation == 'cuda_opt02')
+     out = xp.empty_like(u)
+     nx, nz = u.shape
+-    grid, threads = (((nz+31)//32,(nx+7)//8),(32,8)) if implementation == "cuda_opt02" else (((u.size+block-1)//block,), (block,))
++    grid, threads = (((nz+31)//32,(nx+7)//8),(32,8)) if implementation in ("cuda_opt02", "cuda_opt05") else (((u.size+block-1)//block,), (block,))
+     kernel(grid, threads,
+            (u, sigma, epsilon, out, np.int64(nx), np.int64(nz),
+             scalar(spacing[0]), scalar(spacing[1]), scalar(omega), scalar(mu)))
+diff --git a/registry/fdfd/scalar_transverse_electric_2d.py b/registry/fdfd/scalar_transverse_electric_2d.py
+index 5367170..619db46 100644
+--- a/registry/fdfd/scalar_transverse_electric_2d.py
++++ b/registry/fdfd/scalar_transverse_electric_2d.py
+@@ -16,5 +16,6 @@ def implementations(backend):
+     if backend == 'cuda':
+         items['cuda_opt02'] = 'Candidate 02'
+         blocks['cuda_opt02'] = 256
++        blocks['cuda_opt05'] = 256
+         items.update({key: f'Fused CUDA kernel, block size {n}' for key, n in blocks.items()})
+     return MappingProxyType(items)
+diff --git a/src/fdfd/tile.cu b/src/fdfd/tile.cu
+new file mode 100644
+index 0000000..66660ba
+--- /dev/null
++++ b/src/fdfd/tile.cu
+@@ -0,0 +1,24 @@
++#include "fdfd/scalar_transverse_electric_2d.cuh"
++
++extern "C" __global__ void scalar_transverse_electric_2d(
++    const C* u, const R* sigma, const R* eps, C* out,
++    long long nx, long long nz, R dx, R dz, R omega, R mu) {
++    __shared__ C tile[340];
++    int x=threadIdx.x, y=threadIdx.y;
++    long long row=(long long)blockIdx.y*8, col=(long long)blockIdx.x*32;
++    int h=(int)min(8LL,nx-row), w=(int)min(32LL,nz-col);
++    for(int a=y*32+x;a<(h+2)*(w+2);a+=256) {
++        int r=a/(w+2), c=a%(w+2);
++        long long i=row+r-1,k=col+c-1;
++        if(i<0)i+=nx; if(i>=nx)i-=nx;
++        if(k<0)k+=nz; if(k>=nz)k-=nz;
++        tile[r*34+c]=u[i*nz+k];
++    }
++    __syncthreads();
++    if(y>=h || x>=w)return;
++    long long q=(row+y)*nz+col+x;
++    int a=(y+1)*34+x+1;
++    C lap=(tile[a-34]-R(2)*tile[a]+tile[a+34])/(dx*dx)
++         +(tile[a-1]-R(2)*tile[a]+tile[a+1])/(dz*dz);
++    out[q]=-lap+C(-omega*omega*mu*eps[q],omega*mu*sigma[q])*tile[a];
++}

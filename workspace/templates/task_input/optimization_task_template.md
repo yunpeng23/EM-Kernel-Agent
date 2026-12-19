@@ -69,7 +69,7 @@
 本轮在 reports/optimize/ 汇总，单项实验与实际 runs 相互引用。
 
 - 按 `workspace/templates/optimization/optimization_experiment_template.md` 记录每个候选和对照。
-- 集中分析固定为 `analysis/optimization-analysis-01.md`，使用 [分析模板](../analysis/optimization_analysis_template.md)；同一基准持续更新。
+- 实现前先生成基准分析报告 `analysis/optimization-analysis-XX.md` 并规划多个候选，新基准递增编号，使用 [分析模板](../analysis/optimization_analysis_template.md)；同一基准持续更新。
 - 跨机器使用 Git 同步源码、任务与说明；原始 runs 默认忽略，共享摘要及样本的位置须明确记录。
 - 候选方案使用 `candidate_template.md`，固定为 `candidates/candidate-01/README.md` 等，预览补丁放同目录；不另建 advice/。
 - 实际完整框架源码在 `experiments/experiment-optimize-<候选编号>/`，候选 README 链接实际副本和实验报告，不重复拷贝整框架。
@@ -83,7 +83,8 @@
 ## 9. 预算与停止条件
 
 - 整轮时间、单次时间、最大轮数、候选数、检查次数、费用及剩余预算记录方式。包含准备与分析工具开销，注明协作超时限制。
-- 达标、连续无收益（优化适用）、环境阻塞、预算耗尽或人工停止时保存进度。受信基线失败先排查，候选错误禁止判收益。
+- 性能停止条件：理论性能上限或目标硬件可持续性能瓶颈。写明各规格的理论模型、主导资源、微基准/计数器证据、接近上限的容差和复测条件。证据要求见 docs/OPTIMIZATION.md。
+- 达到任务目标、无新依据方向、环境阻塞、预算耗尽或人工停止时保存进度，分别记录实际停止原因及剩余空间。受信基线失败先排查，候选错误禁止判收益。
 
 ## 10. 风险、假设与待确认项
 

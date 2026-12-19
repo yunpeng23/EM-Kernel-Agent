@@ -1,0 +1,97 @@
+candidate-12 actual experiment; parent baseline/source
+
+diff --git a/ops/fdfd/scalar_transverse_electric_2d.py b/ops/fdfd/scalar_transverse_electric_2d.py
+index 5ff1726..a87c8cb 100644
+--- a/ops/fdfd/scalar_transverse_electric_2d.py
++++ b/ops/fdfd/scalar_transverse_electric_2d.py
+@@ -8,9 +8,9 @@ NAME = 'scalar_transverse_electric_2d'
+ 
+ 
+ @lru_cache(maxsize=None)
+-def _kernel(precision):
++def _kernel(precision, variant=False):
+     import cupy as cp
+-    source = (ROOT / 'src' / 'fdfd' / (NAME + '.cu')).read_text()
++    source = (ROOT / 'src' / 'fdfd' / ('opt12.cu' if variant else NAME + '.cu')).read_text()
+     return cp.RawKernel(source, NAME, options=('--std=c++17', '-I' + str(ROOT / 'include'),
+                                                '-DREAL_TYPE=' + precision))
+ 
+@@ -68,7 +68,8 @@ def scalar_transverse_electric_2d(u, sigma, epsilon, spacing, omega, mu, *,
+                               dict(spacing=spacing, omega=omega, mu=mu), xp,
+                               implementation == 'array_slices')
+     block = blocks[implementation]
+-    kernel = _kernel('float' if scalar is np.float32 else 'double')
++    variant = implementation == 'cuda_opt12'
++    kernel = _kernel('float' if scalar is np.float32 else 'double', variant)
+     out = xp.empty_like(u)
+     nx, nz = u.shape
+     kernel(((u.size + block - 1) // block,), (block,),
+diff --git a/registry/fdfd/scalar_transverse_electric_2d.py b/registry/fdfd/scalar_transverse_electric_2d.py
+index 74c51ca..a69ae18 100644
+--- a/registry/fdfd/scalar_transverse_electric_2d.py
++++ b/registry/fdfd/scalar_transverse_electric_2d.py
+@@ -7,6 +7,8 @@ defaults = {'numpy': 'array_roll', 'cuda': 'cuda_b256'}
+ blocks = {f'cuda_b{n}': n for n in (64, 128, 256, 512)}
+ 
+ 
++blocks['cuda_opt12'] = 256
++
+ @lru_cache(maxsize=2)
+ def implementations(backend):
+     if backend not in defaults:
+diff --git a/src/fdfd/opt12.cu b/src/fdfd/opt12.cu
+new file mode 100644
+index 0000000..dc5695f
+--- /dev/null
++++ b/src/fdfd/opt12.cu
+@@ -0,0 +1,19 @@
++#include "fdfd/scalar_transverse_electric_2d.cuh"
++
++extern "C" __global__ void scalar_transverse_electric_2d(
++    const C* u, const R* sigma, const R* eps, C* out,
++    long long nx, long long nz, R dx, R dz, R omega, R mu) {
++    long long q = (long long)blockIdx.x * blockDim.x + threadIdx.x;
++    if (q >= nx * nz) return;
++    long long i = q / nz, k = q % nz;
++    long long im = q - nz, ip = q + nz, km = q - 1, kp = q + 1;
++    if (i == 0 || i + 1 == nx || k == 0 || k + 1 == nz) {
++        if (!i) im = q + (nx - 1) * nz;
++        if (i + 1 == nx) ip = k;
++        if (!k) km = q + nz - 1;
++        if (k + 1 == nz) kp = q - nz + 1;
++    }
++    C lap = (u[im] - R(2) * u[q] + u[ip]) / (dx * dx)
++          + (u[km] - R(2) * u[q] + u[kp]) / (dz * dz);
++    out[q] = -lap + C(-omega * omega * mu * eps[q], omega * mu * sigma[q]) * u[q];
++}
+diff --git a/workloads.py b/workloads.py
+index 155214e..c2edd8f 100644
+--- a/workloads.py
++++ b/workloads.py
+@@ -66,7 +66,7 @@ def validate_task(s, *, development=False):
+     required = {'name', 'operator', 'backend', 'dtype', 'cases', 'seed', 'budget', 'measurement'}
+     if not development:
+         required.add('acceptance')
+-    if set(s) - required - {'parameters', 'candidates', 'device'} or required - set(s):
++    if set(s) - required - {'parameters', 'candidates', 'device', 'baseline'} or required - set(s):
+         raise ValueError('unknown or missing task fields')
+     import re
+     if not isinstance(s['name'], str) or not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}', s['name']):
+@@ -88,7 +88,7 @@ def validate_task(s, *, development=False):
+             raise ValueError('case dimensions invalid')
+         for size in shape:
+             positive(size, 'case dimension', True, 1000000)
+-        if math.prod(shape) > (4096**2 if development and s['operator'] == TE else 2000000):
++        if math.prod(shape) > (4096**2 if s['operator'] == TE else 2000000):
+             raise ValueError('case exceeds built-in workload size limit')
+     if set(s['budget']) != ({'max_seconds'} if development else {'max_candidates', 'max_seconds'}):
+         raise ValueError('budget fields invalid')
+@@ -101,6 +101,8 @@ def validate_task(s, *, development=False):
+         positive(s['measurement'][key], key, True, maximum)
+     if s['measurement']['repeats'] < 5:
+         raise ValueError('at least five repetitions required')
++    if 'baseline' in s and (development or not isinstance(s['baseline'], str) or not s['baseline']):
++        raise ValueError('invalid baseline ID')
+     if not development:
+         if set(s['acceptance']) != {'min_speedup', 'max_regression'}:
+             raise ValueError('acceptance fields invalid')
