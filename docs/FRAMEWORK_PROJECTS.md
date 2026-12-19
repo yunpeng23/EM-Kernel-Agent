@@ -50,6 +50,8 @@ python projects/fdfd/scalar_transverse_electric_2d/experiments/experiment-develo
 
 ## 5. 外部框架与 Git 边界
 
+`frameworks/EM-Kernel-Lib` 是独立仓库，Agent 通过 Git 子模块固定其提交。算子版本以子模块中的提交哈希为准。实验目录仅供工作区开发和验证，发布时按授权将通过评审的改动合入算子库，核对独立仓库的 origin 和目标分支。详见[仓库与发布范围](REPOSITORY.md)。
+
 外部框架可单独管理 Git 历史，记录 URL/commit、构建配置和实际加载路径。过滤后的源码副本不等于完整上游仓库和历史；运行所需依赖、子模块、生成文件需明确补齐。
 
 本项目忽略环境、缓存与 runs，但没有整体忽略 experiments/frameworks。新增副本提交前检查是否误纳整份大框架、二进制或嵌套仓库；按任务选择必要源码或引用，不删除用户已有工作。

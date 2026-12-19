@@ -2,6 +2,10 @@
 
 当前只开展 TE2D。按 README 确认相应任务后，在项目根目录执行对应阶段的命令。环境放在源码目录之外。
 
+## 安装
+
+从 Agent 根目录安装两个独立包。先初始化子模块，激活工作区外的 Python 环境，执行 `python -m pip install -e ./frameworks/EM-Kernel-Lib -e .`。只使用算子时可在算子库仓库执行 `python -m pip install .`。
+
 ## CPU 检查
 
 CPU 需要 Python 3.9+ 与 NumPy：

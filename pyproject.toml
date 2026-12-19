@@ -7,7 +7,7 @@ name = "EM-Kernel-Agent"
 version = "0.1.0"
 description = "Single-workspace electromagnetic operator optimization with NumPy and NVIDIA CUDA"
 requires-python = ">=3.9"
-dependencies = ["numpy>=1.24"]
+dependencies = ["numpy>=1.24", "EM-Kernel-Lib==0.1.0"]
 
 [project.optional-dependencies]
 cuda12 = ["cupy-cuda12x>=13"]
@@ -17,22 +17,4 @@ cuda13 = ["cupy-cuda13x>=14"]
 em-kernel-agent = "agent.workflow:main"
 
 [tool.setuptools]
-package-dir = {emkernels = "frameworks/EM-Kernel-Lib"}
-
-packages = [
-  "agent",
-  "emkernels",
-  "emkernels.benchmark",
-  "emkernels.ops",
-  "emkernels.registry",
-  "emkernels.test",
-  "emkernels.benchmark.fdfd",
-  "emkernels.ops.fdfd",
-  "emkernels.ops.linalg",
-  "emkernels.ops.fdtd",
-  "emkernels.registry.fdfd",
-  "emkernels.test.fdfd"
-]
-
-[tool.setuptools.package-data]
-emkernels = ["src/*/*.cu", "include/*/*.cuh"]
+packages = ["agent"]

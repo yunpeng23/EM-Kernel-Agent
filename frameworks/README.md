@@ -1,6 +1,6 @@
 # 框架配置与本地接入
 
-[EM-Kernel-Lib 独立算子框架](EM-Kernel-Lib/README.md)按数值方法与算子全名组织调用、源码、测试和注册。
+[EM-Kernel-Lib 独立算子框架](EM-Kernel-Lib/README.md)是独立 Git 子模块，按数值方法与算子全名组织调用、源码、测试和注册。算子发布的目标是独立仓库 `frameworks/EM-Kernel-Lib`，远端为 `yunpeng23/EM-Kernel-Lib`。发布前核对仓库根目录、推送地址和已审源码身份，使用 `git -C frameworks/EM-Kernel-Lib` 提交及推送。同步 Agent 项目或其子模块指针需要单独授权推送。
 
 frameworks/configs/em-kernels.json 描述本地算子实现，不触发克隆、环境创建或远端执行。后续接入真实 FEM/FDTD 求解器时，可在此登记源码、版本、接口与测试入口，由同一 agent 显式接入。
 

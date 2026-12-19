@@ -1,10 +1,12 @@
 # EM-Kernel-Agent：电磁算子开发与自动优化
 
-讲解默认跳过。仅当用户明确表示不理解或主动要求讲解时，才针对相关问题启动 `kernel-teach`。未触发时不创建讲解文档、不安排自测、不等待理解确认。讲解不影响评审、交付、优化或发布的推进，人工批准与发布授权仍须单独记录。
+讲解是开发和优化流程中的可选项。交付时提供“讲解当前实现”和“继续后续流程”两个选项，由用户选择，不预选、不推断。用户选择讲解时使用 `kernel-teach`，仅记录实际发生的内容。讲解与人工采纳、发布授权分别处理。
+
+算子发布的目标是独立仓库 `frameworks/EM-Kernel-Lib`，远端为 `yunpeng23/EM-Kernel-Lib`。发布前核对仓库根目录、推送地址和已审源码身份，使用 `git -C frameworks/EM-Kernel-Lib` 提交及推送。同步 Agent 项目或其子模块指针需要单独授权推送。
 
 一个编码助手在同一工作区依次完成**开发、分析、优化、评审与发布**，共用源码、环境和证据。知识库分为硬件、软件、策略、参考四类。
 
-目标为 **NVIDIA CUDA**。当前提供复数 CSR SpMV、二维频域标量 TE、三维 Yee 电场单步更新，均有独立 CPU reference 与 NumPy 实现；CUDA 路径有 CuPy/cuSPARSE 基线和融合 kernel，支持 block size 参数搜索。契约见 [OPERATORS.md](knowledge/OPERATORS.md)。**本机 CPU 已验证，NVIDIA 编译与实测仍待目标机器执行。**
+目标为 **NVIDIA CUDA**。当前提供复数 CSR SpMV、二维频域标量 TE、三维 Yee 电场单步更新，均有独立 CPU reference 与 NumPy 实现；CUDA 路径有 CuPy/cuSPARSE 基线和融合 kernel，支持 block size 参数搜索。契约见 [OPERATORS.md](knowledge/OPERATORS.md)。二维标量横电算子已完成 RTX 4060 Ti 数值与调用验证。
 
 当前仅推进 [EM-Kernel-Lib 框架](frameworks/EM-Kernel-Lib/README.md)中的[二维标量横电算子](projects/fdfd/scalar_transverse_electric_2d/README.md)，先跑通开发与优化流程。CSR 和 Yee 的项目工作暂停，共享实现、测试与历史证据保留。外部源码仅用于[策略调研](frameworks/README.md)。
 
@@ -13,7 +15,7 @@
 获取项目：
 
 ```bash
-git clone https://github.com/yunpeng23/EM-Kernel-Agent.git
+git clone --recurse-submodules https://github.com/yunpeng23/EM-Kernel-Agent.git
 cd EM-Kernel-Agent
 ```
 
@@ -28,8 +30,8 @@ cd EM-Kernel-Agent
 
 | 目标           | 阶段顺序                                                                                            |
 | -------------- | --------------------------------------------------------------------------------------------------- |
-| 开发新算子     | 任务书草稿 → 人工确认 → 复用与接口设计 → 实现 → 构建 / 正确性 / 集成 → 开发评审 → 交付报告 → 按授权发布        |
-| 优化已有实现   | 优化任务书草稿 → 人工确认 → 瓶颈分析 → 候选 → 正确性与配对实验 → 优化评审 → 推荐 → 按授权发布 |
+| 开发新算子     | 任务书草稿 → 人工确认 → 复用与接口设计 → 实现 → 构建 / 正确性 / 集成 → 开发评审 → 交付报告 → 可选讲解 → 按授权发布        |
+| 优化已有实现   | 优化任务书草稿 → 人工确认 → 瓶颈分析 → 候选 → 正确性与配对实验 → 优化评审 → 推荐 → 可选讲解 → 按授权发布 |
 | 开发后继续优化 | 开发验收与评审 → 发布开发版本 → 固定发布基线 → 起草优化任务书 → 人工确认后优化                    |
 
 ## 工作流程
@@ -59,7 +61,9 @@ flowchart LR
             DW -->|补验| D4
             D5 -->|通过| D6
             D6 -->|修订后复验| D3
-            D6 -->|通过| D7 --> DPUB
+            D6 -->|通过| D7
+            D7 -->|选择讲解| DT["开发讲解（可选）"] --> DPUB
+            D7 -->|直接继续| DPUB
         end
         subgraph OPT["优化阶段：保持契约，验证收益"]
             direction TB
@@ -83,7 +87,8 @@ flowchart LR
             O5 -->|通过| O6
             O6 -->|修订后复验| O3
             O6 -->|通过| O7
-            O7 --> OS
+            O7 -->|选择讲解| OT["优化讲解（可选）"] --> OS
+            O7 -->|直接继续| OS
             OS -->|有| OPUB
             OS -->|无| KEEP
             OPUB -->|下一轮任务使用新基线| O1
@@ -198,7 +203,7 @@ projects/<算子>/development-task.md，保留已有事实与历史确认记录�
 将静态判断、实测与真实人工决定分开，不把自动运行报告当成代码评审。
 ```
 
-### 3. 可选讲解（仅在有疑问时使用）
+### 3. 可选讲解
 
 ```text
 读取 kernel-teach 技能与实际被测源码。讲解 projects/<算子> 的<版本或机制>，
@@ -243,7 +248,7 @@ projects/<算子>/optimization-task.md，保留已有事实与历史确认记录
 
 ```text
 核对本轮开发/优化源码身份、验证、评审与未覆盖项，更新对应 reports 目录。
-按 kernel-release 技能在已经授权的范围内提交并推送，排除凭据、环境、缓存
+按 kernel-release 技能仅向已确认的 EM-Kernel-Lib 算子仓提交并推送，排除凭据、环境、缓存
 和临时 runs；记录仓库地址、提交与实际验证范围，不把推送当成 GPU 验证。
 ```
 

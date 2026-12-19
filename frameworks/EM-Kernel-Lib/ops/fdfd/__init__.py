@@ -1,1 +1,0 @@
-from .scalar_transverse_electric_2d import scalar_transverse_electric_2d

@@ -30,7 +30,7 @@ CPU 参考独立推导，避免复用候选计算逻辑。受信测试和容差�
 ## 3. 注册与接入
 
 1. 在注册模块暴露 `call`、`defaults[backend]` 和 `implementations(backend)`。后者返回实现 ID 到说明的有序映射，默认 ID 必须存在。公共注册器按文件发现算子，辅助文件以 `_` 开头。参见[注册示例](../frameworks/EM-Kernel-Lib/registry/fdfd/scalar_transverse_electric_2d.py)。
-2. 在 `ops/C/__init__.py` 导出算子。新分类同时检查框架根目录的 `__init__.py` 与 `emkernels.py`，确保安装包和源码都支持 `emkernels.C.N(...)`。在[打包配置](../pyproject.toml)登记新增 Python 子包并核对 .cu、.cuh、.h 等实际资源。
+2. 在 `ops/C/__init__.py` 导出算子。新分类同时检查框架根目录的 `__init__.py` 与 `emkernels.py`，确保安装包和源码都支持 `emkernels.C.N(...)`。在[算子库打包配置](../frameworks/EM-Kernel-Lib/pyproject.toml)登记新增 Python 子包并核对 .cu、.cuh、.h 等实际资源。
 3. 接入 Agent 时核对 `frameworks/EM-Kernel-Lib/registry/candidates.py` 的算子名、项目路径、候选顺序与参数适配，`workloads.py` 的任务和输入，`test/validation.py` 的参考解析与物理检查。当前执行器取首个候选作计时基线，明确记录其 ID。核对项目索引、执行 JSON、实验复制工具和框架 benchmark 默认路径。
 4. 实验副本按阶段选择入口。开发只测单一实现，禁止默认进入配对搜索，具体限制见[计时协议](KERNEL_MEASUREMENT.md#3-正确性与分阶段计时)。使用自身 benchmark 入口时，核对运行记录中的 framework_path、framework_files 与源码清单。发布时按实际授权合入已评审版本。
 

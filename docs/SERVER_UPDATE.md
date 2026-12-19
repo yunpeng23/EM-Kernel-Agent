@@ -8,6 +8,8 @@
 
 无冲突且已保护工作时可 `git fetch origin`，核对分支后 `git pull --ff-only`。分叉或冲突先按实际修改处理，不自动丢弃。保留现有 .git 和历史运行；遗留锁先查原进程是否结束再处理。跨机器不复制虚拟环境和编译缓存充当新环境。
 
+主项目使用子模块固定算子库版本。先核对 `git -C frameworks/EM-Kernel-Lib status`，确认没有未保存的算子改动后，使用 `git submodule update --init --recursive` 恢复固定版本。
+
 ## 2. 本机基础检查
 
 激活仓库外的环境，在项目根执行：

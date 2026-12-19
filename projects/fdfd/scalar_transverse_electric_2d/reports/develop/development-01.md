@@ -94,11 +94,13 @@ CUPTI 13.3.75 在当前实验目录独立采集 GPU 活动时间戳。每块 256
 
 | 项目 | 实际记录 |
 | --- | --- |
-| 仓库与目标分支 | `yunpeng23/EM-Kernel-Agent`，main |
+| 算子仓与目标分支 | `yunpeng23/EM-Kernel-Lib`，main |
 | 框架集成 | 已验证源码与 wheel 入口，证据见第 5 节 |
-| 人工审核 | 用户已审阅并批准以 `cuda_b256` 作为首版 CUDA 默认实现发布。本次仅发布至项目仓库 |
+| 人工审核 | 用户已审阅并批准以 `cuda_b256` 作为首版 CUDA 默认实现发布。按后续指示，拆仓后只推送独立算子库 |
 | 发布前复验 | 从 Git 暂存区导出干净工作树，25 项测试、6 个 CUDA 实现的 CLI 验证和工作区审计通过 |
-| 开发发布基线 | [a3d1456](https://github.com/yunpeng23/EM-Kernel-Agent/commit/a3d14568e5e3480815266bb79bf9686ffbba416f)，从 e512090 快进推送至 origin/main，已核对远端完整 SHA。原始 runs 仅保存在本机 |
+| 拆仓前 Agent 历史记录 | [a3d1456](https://github.com/yunpeng23/EM-Kernel-Agent/commit/a3d14568e5e3480815266bb79bf9686ffbba416f)，从 e512090 快进推送至 origin/main，已核对远端完整 SHA。原始 runs 仅保存在本机 |
+| 算子仓发布基线 | [EM-Kernel-Lib f5b75c1](https://github.com/yunpeng23/EM-Kernel-Lib/commit/f5b75c1cb63dd00b36c2842244533e40e18d707d)，已核对远端 main。初始提交 efa7644 的目录树与 a3d1456 中的算子库完全一致，拆仓后新增独立打包与独立测量入口。算子数值代码未改动 |
+| 拆仓复验 | 从远端重新克隆算子库，独立 CPU 与 CUDA 入口通过检查。两个 wheel 分别构建后联合安装，CLI 的六项 CUDA 实现验证通过。工作区回归 25 项通过 |
 
 ## 开发报告提示词
 
