@@ -1,0 +1,148 @@
+diff --git a/ops/fdfd/scalar_transverse_electric_2d.py b/ops/fdfd/scalar_transverse_electric_2d.py
+index 5ff1726..247aad1 100644
+--- a/ops/fdfd/scalar_transverse_electric_2d.py
++++ b/ops/fdfd/scalar_transverse_electric_2d.py
+@@ -1,3 +1,4 @@
++import math
+ from functools import lru_cache
+ from pathlib import Path
+
+@@ -8,9 +9,9 @@ NAME = 'scalar_transverse_electric_2d'
+
+
+ @lru_cache(maxsize=None)
+-def _kernel(precision):
++def _kernel(precision, source_name):
+     import cupy as cp
+-    source = (ROOT / 'src' / 'fdfd' / (NAME + '.cu')).read_text()
++    source = (ROOT / 'src' / 'fdfd' / (source_name + '.cu')).read_text()
+     return cp.RawKernel(source, NAME, options=('--std=c++17', '-I' + str(ROOT / 'include'),
+                                                '-DREAL_TYPE=' + precision))
+
+@@ -61,17 +62,37 @@ def scalar_transverse_electric_2d(u, sigma, epsilon, spacing, omega, mu, *,
+     scalar = np.float32 if u.dtype == np.complex64 else np.float64
+     if sigma.dtype != scalar or epsilon.dtype != scalar:
+         raise TypeError('Material precision must match field')
+-    if len(spacing) != 2 or min(spacing) <= 0 or mu <= 0 or not np.isfinite((*spacing, mu, omega)).all():
++    dispatch = implementation == 'cuda_opt21' and scalar is np.float32
++    if len(spacing) != 2 or min(spacing) <= 0 or mu <= 0:
++        raise ValueError('Invalid grid or physical parameters')
++    values = (*spacing, mu, omega)
++    if dispatch and u.shape == (512, 512) and all(type(v) in (int, float) for v in values):
++        finite = all(map(math.isfinite, values))
++    else:
++        finite = np.isfinite(values).all()
++    if not finite:
+         raise ValueError('Invalid grid or physical parameters')
+     if implementation not in blocks:
+         return _array_stencil(dict(u=u, sigma=sigma, epsilon=epsilon),
+                               dict(spacing=spacing, omega=omega, mu=mu), xp,
+                               implementation == 'array_slices')
+     block = blocks[implementation]
+-    kernel = _kernel('float' if scalar is np.float32 else 'double')
+     out = xp.empty_like(u)
+     nx, nz = u.shape
+-    kernel(((u.size + block - 1) // block,), (block,),
++    source_name = NAME
++    if dispatch and u.shape == (2048, 2048):
++        source_name = 'opt08'
++        grid, threads = ((nz + 31) // 32, (nx + 7) // 8), (32, 8)
++    else:
++        count = u.size
++        if (dispatch and u.shape == (4096, 4096) and nz % 2 == 0
++                and all(a.data.ptr % 16 == 0 for a in (u, out))
++                and all(a.data.ptr % 8 == 0 for a in (sigma, epsilon))):
++            source_name = 'opt07'
++            count //= 2
++        grid, threads = ((count + block - 1) // block,), (block,)
++    kernel = _kernel('float' if scalar is np.float32 else 'double', source_name)
++    kernel(grid, threads,
+            (u, sigma, epsilon, out, np.int64(nx), np.int64(nz),
+             scalar(spacing[0]), scalar(spacing[1]), scalar(omega), scalar(mu)))
+     return out
+diff --git a/registry/fdfd/scalar_transverse_electric_2d.py b/registry/fdfd/scalar_transverse_electric_2d.py
+index 74c51ca..eef5c91 100644
+--- a/registry/fdfd/scalar_transverse_electric_2d.py
++++ b/registry/fdfd/scalar_transverse_electric_2d.py
+@@ -7,6 +7,9 @@ defaults = {'numpy': 'array_roll', 'cuda': 'cuda_b256'}
+ blocks = {f'cuda_b{n}': n for n in (64, 128, 256, 512)}
+
+
++blocks["cuda_opt21"] = 256
++
++
+ @lru_cache(maxsize=2)
+ def implementations(backend):
+     if backend not in defaults:
+@@ -15,4 +18,5 @@ def implementations(backend):
+              'array_slices': 'Replace roll copies with periodic slices'}
+     if backend == 'cuda':
+         items.update({key: f'Fused CUDA kernel, block size {n}' for key, n in blocks.items()})
++        items['cuda_opt21'] = 'Shape dispatch: host checks, shared tile or vector pairs'
+     return MappingProxyType(items)
+diff --git a/src/fdfd/opt07.cu b/src/fdfd/opt07.cu
+new file mode 100644
+index 0000000..c587bea
+--- /dev/null
++++ b/src/fdfd/opt07.cu
+@@ -0,0 +1,28 @@
++#include "fdfd/scalar_transverse_electric_2d.cuh"
++
++extern "C" __global__ void scalar_transverse_electric_2d(
++    const C* u, const R* sigma, const R* eps, C* out,
++    long long nx, long long nz, R dx, R dz, R omega, R mu) {
++    static_assert(sizeof(C) == 8 && sizeof(R) == 4, "complex64 only");
++    const long long q = 2 * ((long long)blockIdx.x * blockDim.x + threadIdx.x);
++    if (q >= nx * nz) return;
++    const long long i = q / nz, k = q % nz;
++    const long long up = (i ? i - 1 : nx - 1) * nz + k;
++    const long long down = (i + 1 == nx ? 0 : i + 1) * nz + k;
++    alignas(16) C center[2], result[2];
++    alignas(8) R conductivity[2], permittivity[2];
++    memcpy(center, u + q, sizeof(center));
++    memcpy(conductivity, sigma + q, sizeof(conductivity));
++    memcpy(permittivity, eps + q, sizeof(permittivity));
++    C left = u[k ? q - 1 : q + nz - 1];
++    C right = u[k + 2 == nz ? q - k : q + 2];
++    #pragma unroll
++    for (int j = 0; j < 2; ++j) {
++        C c = center[j];
++        C lap = (u[up + j] - R(2) * c + u[down + j]) / (dx * dx)
++              + ((j ? center[0] : left) - R(2) * c + (j ? right : center[1])) / (dz * dz);
++        result[j] = -lap + C(-omega * omega * mu * permittivity[j],
++                              omega * mu * conductivity[j]) * c;
++    }
++    memcpy(out + q, result, sizeof(result));
++}
+diff --git a/src/fdfd/opt08.cu b/src/fdfd/opt08.cu
+new file mode 100644
+index 0000000..779d893
+--- /dev/null
++++ b/src/fdfd/opt08.cu
+@@ -0,0 +1,26 @@
++#include "fdfd/scalar_transverse_electric_2d.cuh"
++
++extern "C" __global__ void scalar_transverse_electric_2d(
++    const C* u, const R* sigma, const R* eps, C* out,
++    long long nx, long long nz, R dx, R dz, R omega, R mu) {
++    __shared__ C tile[340];
++    int x=threadIdx.x, y=threadIdx.y;
++    long long row=(long long)blockIdx.y*8, col=(long long)blockIdx.x*32;
++    int h=(int)min(8LL,nx-row), w=(int)min(32LL,nz-col);
++    if (x < w && y < h) {
++        const long long i = row + y, k = col + x;
++        const int t = (y + 1) * 34 + x + 1;
++        tile[t] = u[i * nz + k];
++        if (y == 0) tile[t - 34] = u[(i ? i - 1 : nx - 1) * nz + k];
++        if (y == h - 1) tile[t + 34] = u[(i + 1 == nx ? 0 : i + 1) * nz + k];
++        if (x == 0) tile[t - 1] = u[i * nz + (k ? k - 1 : nz - 1)];
++        if (x == w - 1) tile[t + 1] = u[i * nz + (k + 1 == nz ? 0 : k + 1)];
++    }
++    __syncthreads();
++    if(y>=h || x>=w)return;
++    long long q=(row+y)*nz+col+x;
++    int a=(y+1)*34+x+1;
++    C lap=(tile[a-34]-R(2)*tile[a]+tile[a+34])/(dx*dx)
++         +(tile[a-1]-R(2)*tile[a]+tile[a+1])/(dz*dz);
++    out[q]=-lap+C(-omega*omega*mu*eps[q],omega*mu*sigma[q])*tile[a];
++}

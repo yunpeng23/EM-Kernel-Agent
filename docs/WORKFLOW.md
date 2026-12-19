@@ -144,32 +144,7 @@ flowchart TD
 
 两条流程均先检索知识，运行证据先留在项目内，复核后的可复用结论再进入知识库：硬件约束进入 `hardware/`，接口和排错进入 `software/`，优化方法及反例进入 `strategies/`，参考来源与证据边界进入 `references/`，同步更新 `index.md`。开发正确性、GPU 加速、AI 评审和真实用户决定分别记录。
 
-```text
-EM-Kernel-Agent/
-  .agents/skills/             同一 agent 的阶段技能
-  agent/                     通用流程、设备管理、计时和源码校验
-  frameworks/                框架与求解器接入
-  knowledge/
-    hardware/                硬件知识
-    software/                软件知识
-    strategies/              优化策略
-    references/              参考资料
-  projects/<算子>/
-    project.json             项目索引
-    development-task.md      开发任务
-    optimization-task.md     优化任务
-    optimization-task*.json  运行配置
-    baseline/               README.md、release.json 与 source/ 基准快照
-    analysis/ candidates/    分析与候选
-    experiments/             工作副本
-    reports/
-      develop/ optimize/     阶段报告
-    runs/                    实际运行证据
-  tools/                     辅助工具
-  tests/                     测试
-  docs/                      流程与规范
-  workspace/templates/       阶段模板
-```
+[项目目录详解](DIRECTORY.md)统一列出 Agent 工作区、正式算子库和单算子项目的文件职责及生成时机。
 
 详细开发说明见 [DEVELOPMENT.md](DEVELOPMENT.md)，优化说明见 [OPTIMIZATION.md](OPTIMIZATION.md)，报告及目录规则见 [REPORTS.md](REPORTS.md)。
 

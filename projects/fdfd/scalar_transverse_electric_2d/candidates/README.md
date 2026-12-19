@@ -32,3 +32,7 @@
 - [candidate-20 · 编译期行宽特化](candidate-20/README.md) · [change.patch](candidate-20/change.patch)
 
 [第二批优化汇总](../reports/optimize/optimization-02.md)
+
+- [candidate-21 · 按负载静态分派](candidate-21/README.md) · [change.patch](candidate-21/change.patch)
+
+[第三批优化汇总](../reports/optimize/optimization-03.md)

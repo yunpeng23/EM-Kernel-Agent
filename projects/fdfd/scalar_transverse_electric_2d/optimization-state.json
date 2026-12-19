@@ -1,0 +1,20 @@
+{
+  "identity": "7468a4169f83587d83997601db20b86cc5db420feb43cf7a195a377ee7800ca3",
+  "started": 1797679085.1303809,
+  "seconds": 1800,
+  "rounds": 2,
+  "candidates": 1,
+  "diagnostics": 0,
+  "history": [
+    {
+      "action": "screen",
+      "key": "02+05+07+08+18+21/cuda_opt21",
+      "identity": "e19f58900b956385c245c144de259a2ad6206f5832f3d8a6638fe34767bb4337",
+      "started": 1797679134.638805,
+      "status": "no_confirmed_gain",
+      "run": "run-39",
+      "ended": 1797679187.741005
+    }
+  ],
+  "status": "closed"
+}
