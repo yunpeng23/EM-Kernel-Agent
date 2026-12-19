@@ -2,7 +2,7 @@
 
 优化源码目录必须与项目候选对应：candidate-01 → experiments/experiment-optimize-01；candidate-01+02+09 → experiments/experiment-optimize-01+02+09。组合编号升序去重，修订后缀 -r02 同步；记录实际组成身份及应用顺序，组合独立验证。命名及创建命令见 docs/DEVELOPMENT.md。
 
-优化实验报告使用项目 `candidates/candidate-XX/experiment-XX.md`，独立评审使用 `candidates/candidate-XX/review-XX.md`；源码在 experiments/，手工证据在 runs/optimize/，当前执行器证据在实际 runs/<run>/，不在框架 results/ 写 Agent 报告。
+优化实验报告使用项目 `candidates/candidate-XX/experiment-XX.md`，独立评审使用 `candidates/candidate-XX/review-XX.md`；源码在 experiments/，手工证据在 runs/check-XX/，当前执行器证据在实际 runs/<run>/，不在框架 results/ 写 Agent 报告。
 
 生成每个候选方案时，在对应的 `candidates/candidate-XX/` 下同时写入 `README.md` 和 `change.patch`。补丁使用相对直接父版本源码根目录的 Git diff，覆盖新增文件。README 链接补丁并标明父版本、应用目录、预览或实测状态。纯参数候选附实际参数差异。每次在干净的临时父版本副本上运行 `git apply --check` 并应用核对。实验后按实际源码刷新补丁，保留已归档版本和运行身份。
 
@@ -14,6 +14,10 @@
 ## 2. 假设与依据
 
 - 链接分析报告，预计减少什么工作、依据与不确定性；不预设收益：
+
+| 目标资源及证据 | 可消除工作量和各档耗时下界 | 估算前提与噪声 | 相似实验或反例 | 实现成本 | 契约风险 | 反证条件 | 当前优先级和变化理由 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 待填 | 待填 | 待填 | 待填 | 待填 | 待填 | 待填 | 待填 |
 
 ## 3. 具体改动
 

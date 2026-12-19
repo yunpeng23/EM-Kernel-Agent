@@ -69,17 +69,17 @@ python -m agent validate --operator fdfd.scalar_transverse_electric_2d --backend
 python -m agent optimize --task projects/fdfd/scalar_transverse_electric_2d/optimization-task.cpu.json
 # NVIDIA 环境
 python -m agent doctor --backend cuda
-python -m agent optimize --task projects/fdfd/scalar_transverse_electric_2d/optimization-task.json
+python -m agent campaign status --task projects/fdfd/scalar_transverse_electric_2d/optimization-task.json
 python frameworks/EM-Kernel-Lib/benchmark/fdfd/bench_scalar_transverse_electric_2d.py --backend cuda --repeats 21 --warmup 3 --batch 1
 ```
 
-框架 benchmark 通过 `tools/bench_operator.py` 调用 `agent.workflow.benchmark`，只测注册的默认实现或 `--implementation` 指定的一个实现。规格优先级为重复传入的 `--shape`、`--task` 文件的 `cases`、框架默认三档。`--profile` 仅用于独立诊断。优化任务确认后通过 `python -m agent optimize` 执行配对搜索。 开发 bench 的二维标量横电规格上限为 4096² 个点，优化 JSON 仍使用原有上限。
+框架 benchmark 通过 `tools/bench_operator.py` 调用 `agent.workflow.benchmark`，只测注册的默认实现或 `--implementation` 指定的一个实现。规格优先级为重复传入的 `--shape`、`--task` 文件的 `cases`、框架默认三档。`--profile` 仅用于独立诊断。优化任务确认后按[正式实验入口](RUNNING.md#冻结基准实验入口)建立累计预算并执行配对测量。 开发 bench 的二维标量横电规格上限为 4096² 个点，优化 JSON 仍使用原有上限。
 
 ## 6. 身份、锁与停止恢复
 
 当前实现不自动 fetch、创建 worktree 或解析 fixed/latest/source 协议。需要特定版本时先用 Git 定位，再运行并记录版本；每 run 固定 `agent/` 和实际加载框架的文件哈希及任务。外部框架/依赖版本另记。
 
-输出是 `projects/<name>/runs/run-XX/`；name 可不同于 operator，需保证报告链接正确。项目 `.run.lock` 防止同名任务重叠控制，不保证跨项目 GPU 独占。删除遗留锁前先确认原进程已经结束。
+输出是 `projects/<name>/runs/run-XX/`；分类算子的 name 取限定名最后一段，目录使用完整分类路径。正式实验必须使用项目内 optimization-task.json，普通开发规格覆盖不适用于正式配对。项目 `.run.lock` 防止同名任务重叠控制，不保证跨项目 GPU 独占。删除遗留锁前先确认原进程已经结束。
 
 预算协作检查不能终止正在运行的调用；停止结果不是完整性能结论。没有 resume 命令，后续根据已有证据调整任务后新建 run，不能覆盖旧 run 冒充续跑。严格限制和统计规则见 [KERNEL_MEASUREMENT.md](KERNEL_MEASUREMENT.md)。
 

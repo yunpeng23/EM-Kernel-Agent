@@ -53,7 +53,7 @@
 - 原 reference 和受信测试不能为候选通过而改弱；需要变更时单独评审并重新验证：
 优化源码目录必须与项目候选对应：candidate-01 → experiments/experiment-optimize-01；candidate-01+02+09 → experiments/experiment-optimize-01+02+09。组合编号升序去重，修订后缀 -r02 同步；记录实际组成身份及应用顺序，组合独立验证。命名及创建命令见 docs/DEVELOPMENT.md。
 
-优化实验报告使用项目 `candidates/candidate-XX/experiment-XX.md`，独立评审使用 `candidates/candidate-XX/review-XX.md`；源码在 experiments/，手工证据在 runs/optimize/，当前执行器证据在实际 runs/<run>/，不在框架 results/ 写 Agent 报告。
+优化实验报告使用项目 `candidates/candidate-XX/experiment-XX.md`，独立评审使用 `candidates/candidate-XX/review-XX.md`；源码在 experiments/，手工证据在 runs/check-XX/，当前执行器证据在实际 runs/<run>/，不在框架 results/ 写 Agent 报告。
 
 ## 7. 正确性与性能验证方案
 

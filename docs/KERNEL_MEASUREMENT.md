@@ -48,9 +48,9 @@ $$
 
 基线/候选中位耗时之比未必等于配对比的中位数。当前每规格内对对数比有放回抽样，固定种子生成 500 个汇总值，2.5%/97.5% 分位形成描述性 95% 区间。
 
-推荐资格同时要求：`S >= min_speedup`、区间下界严格大于 1、每规格 `s_i >= 1/(1+max_regression)`。后者限制候选相对基线的耗时退化。推荐不等于采纳，无可信收益保留基线。
+单次统计达标同时要求 `S >= min_speedup`、区间下界严格大于 1、每规格 `s_i >= 1/(1+max_regression)`。后者限制候选相对基线的耗时退化。推荐不等于采纳，无可信收益保留基线。
 
-区间不覆盖输入选择偏差、多候选的多重比较、非独立噪声或未来 workload。必要时在独立配置复验，不能仅保留偶然胜出的样本。
+区间不覆盖输入选择偏差、多候选的多重比较、非独立噪声或未来 workload。初测达标后须在相同条件下独立复测，保留两次记录。
 
 ## 5. 异常与额外指标
 
@@ -72,7 +72,7 @@ $$
 
 #### 可选硬件计数器指标
 
-普通运行按第 2–4 节判断整次算子收益。另起进程用 NVIDIA Nsight Compute（NCU）诊断每个核函数。当前 Python 执行器只自动保存普通计时。两次实验绑定相同设备、源码身份、实现 ID、输入、精度、布局和 launch 参数。
+普通运行按第 2–4 节判断整次算子收益。另起进程用 NVIDIA Nsight Compute（NCU）诊断每个核函数。独立命令及归档位置见[运行指南](RUNNING.md#诊断和证据迁移)。两次实验绑定相同设备、源码身份、实现 ID、输入、精度、布局和 launch 参数。
 
 | 指标 | 数据源与计算 | 解释 |
 | --- | --- | --- |
@@ -139,3 +139,7 @@ done
 每 run 保存任务、源码路径及哈希、环境、验证、样本和汇总，期间源码变化使本次失效。锁按任务名生效，不同项目锁不保证共享 GPU 独占。`knowledge/measurement_policy.json` 不自动合并到任务，实际以归档 task.json 为准。
 
 设备验证状态以实际算子的开发报告和运行证据为准。API 依据：[CuPy 性能说明](https://docs.cupy.dev/en/stable/user_guide/performance.html)、[RawKernel](https://docs.cupy.dev/en/stable/reference/generated/cupy.RawKernel.html)。
+
+## 统计通过与评审
+
+`summary.eligible_for_recommendation` 是兼容历史格式的单次统计判据。必须同时检查 run 完成、候选状态和源码校验。初测通过只标记 `initial_pass`，独立复测再次达标标记 `ready_for_review`。父版对照、工程回放、校准、诊断都不能替代复测。正式推荐由评审记录。

@@ -134,3 +134,7 @@ CUDA 请求失败必须明确失败，不能回退 CPU 后记为 GPU 验证。�
 文档修改检查事实、命令、链接和模板，不重跑无关性能。算子改动运行相关数值和调用测试；公共执行器、reference、测量变化扩大到受影响模块。全局影响、实际失败或 CI 要求再扩大。复用未变化且适用的证据时说明覆盖范围。
 
 当前无 `develop` CLI、通用模型调用或任意源码自动加载，开发由当前编码助手完成。执行器仅搜索已登记候选。三类算子不含完整 MT/RMT 正反演、PML、FEM 装配和完整 FDTD 推进，真实问题需重新定义契约和物理验收。
+
+## 发布清单
+
+确认提交后，在 baseline/release.json 记录完整 commit、operator、各后端 implementations 和额外正确性尺寸 extra_cases。inventory_sha256 使用 `agent.baseline.digest(agent.source_inventory.inventory(source))` 计算。通过 [campaign status](RUNNING.md#冻结基准实验入口) 核对已配置项目的发布快照。尚无优化任务时直接调用 `agent.baseline.verify(project)`。清单与 source/ 同步归档，保留旧发布身份。

@@ -2,7 +2,7 @@
 
 保存为 `projects/<项目>/candidates/candidate-XX/experiment-XX.md`，不放实验框架 results/。独立评审为 `candidates/candidate-XX/review-XX.md`。
 
-手工检查按阶段保存于 `runs/optimize/check-XX/`。当前 optimize CLI 自动写实际 `runs/<run>/`，报告引用实际路径，不改写既有运行。
+手工检查按项目统一编号，保存于 `runs/check-XX/`。experiment 与 optimize 自动写实际 `runs/<run>/`，报告引用实际路径，不改写既有运行。
 
 
 评审必须使用对应 review 模板独立成文；本报告仅保留评审链接和状态，不追加评审正文。

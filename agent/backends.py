@@ -43,7 +43,7 @@ class Backend:
             props = cp.cuda.runtime.getDeviceProperties(self.device)
             name = props['name']
             bdf = cp.cuda.runtime.deviceGetPCIBusId(self.device)
-            out.update(cupy=cp.__version__, cupy_path=cp.__file__, logical_device=self.device,
+            out.update(stream=cp.cuda.get_current_stream().ptr, cupy=cp.__version__, cupy_path=cp.__file__, logical_device=self.device,
                        gpu_name=name.decode() if isinstance(name, bytes) else str(name),
                        pci_bus_id=bdf.decode() if isinstance(bdf, bytes) else str(bdf),
                        cuda_visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),

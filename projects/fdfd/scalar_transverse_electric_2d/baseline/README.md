@@ -17,6 +17,6 @@
 - [调用入口](source/ops/fdfd/scalar_transverse_electric_2d.py) 和 [注册配置](source/registry/fdfd/scalar_transverse_electric_2d.py)
 - [正确性测试与 CPU 参考](source/test/fdfd/test_scalar_transverse_electric_2d.py) 和 [性能入口](source/benchmark/fdfd/bench_scalar_transverse_electric_2d.py)
 
-关键文件 SHA-256 见[任务书第 2 节](../optimization-task.md)。版本依据见[开发报告第 7 节](../reports/develop/development-01.md#7-集成与发布记录)和[开发评审](../reports/develop/development-review-01.md)。
+[机器可读发布清单](release.json)绑定发布提交、快照摘要、基准实现和额外校验规格。关键文件 SHA-256 见[任务书第 2 节](../optimization-task.md)。版本依据见[开发报告第 7 节](../reports/develop/development-01.md#7-集成与发布记录)和[开发评审](../reports/develop/development-review-01.md)。
 
 [check-04](../runs/check-04/) 记录开发正确性检查，[run-03](../runs/run-03/) 记录开发阶段单版本计时。独立 CPU 参考为框架测试中的 `cpu_reference`。优化时须同条件重新配对，核对每次 result.json 的 baseline 为 `cuda_b256`，并核对实际加载的核函数和调用源码身份。若执行器选中旧注册首项 `array_roll`，该次结果不能用于本轮验收。

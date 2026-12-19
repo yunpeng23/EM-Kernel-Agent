@@ -18,3 +18,6 @@ em-kernel-agent = "agent.workflow:main"
 
 [tool.setuptools]
 packages = ["agent"]
+
+[tool.setuptools.package-data]
+agent = ["activity.cpp"]

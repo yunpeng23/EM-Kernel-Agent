@@ -52,3 +52,11 @@ RTX 4060 Ti，complex64，三档输入，预热 5 次、9 轮随机配对，每�
 本批六次诊断额度内选择基准与候选 06、07、09、10、19。其余规格未采集。NCU 权限受限，见 [check-08](../../runs/check-08/ncu.log)。有效指标按统一算法工作量折算。
 
 [独立评审](review-01.md)。
+
+## 6. 仓库执行器工程回放
+
+候选[实验源码](../../experiments/experiment-optimize-07/)与发布基准未改动。以 [release.json](../../baseline/release.json) 核对基准，使用冻结包内参考和工作负载。工程验证见 [run-34](../../runs/run-34/result.json)、[run-35](../../runs/run-35/result.json) 和 [run-38](../../runs/run-38/result.json)。三次均通过正确性和实际入口验证，未达联合收益门槛。三档结果和波动见[交付报告第 2.2 节](../../reports/optimize/optimization-02.md#22-候选-07-工程回放)。该回放不替代正式独立复测，不改变原评审。
+
+```bash
+python -B -m agent experiment --task projects/fdfd/scalar_transverse_electric_2d/optimization-task.json --experiment 07 --implementation cuda_opt07 --replay
+```

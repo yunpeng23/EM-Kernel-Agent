@@ -119,7 +119,7 @@ flowchart TD
     R -->|更新供下一轮使用| Base
 ```
 
-`optimize` 命令自动处理已登记候选的基线/候选验证、参数循环、配对测量、收益判断与运行记录。新的瓶颈假设、代码机制、独立代码评审、结果解释及知识提炼由当前编码助手完成。流程图没有表示执行器已经能自动调用 profiler、生成任意 CUDA 程序或完成正式采纳。
+`experiment` 按实验号执行，`optimize` 用于发布包登记的参数候选。两者处理已登记候选的基线/候选验证、参数循环、配对测量、收益判断与运行记录。新的瓶颈假设、代码机制、独立代码评审、结果解释及知识提炼由当前编码助手完成。独立诊断使用 `diagnose`，候选生成与正式采纳仍需分别进行。
 
 每个候选保存父版本和主要机制。block size 参数属于同一机制，不冒充多个独立算法；组合机制必须单独验证，不能拼接各自收益。时间预算是协作检查，不抢占正在运行的原生调用。
 
@@ -159,7 +159,7 @@ EM-Kernel-Agent/
     development-task.md      开发任务
     optimization-task.md     优化任务
     optimization-task*.json  运行配置
-    baseline/               README.md 与 source/ 基准快照
+    baseline/               README.md、release.json 与 source/ 基准快照
     analysis/ candidates/    分析与候选
     experiments/             工作副本
     reports/

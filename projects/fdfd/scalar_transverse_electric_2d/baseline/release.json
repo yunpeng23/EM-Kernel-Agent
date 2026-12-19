@@ -1,0 +1,15 @@
+{
+  "operator": "fdfd.scalar_transverse_electric_2d",
+  "commit": "f5b75c1cb63dd00b36c2842244533e40e18d707d",
+  "inventory_sha256": "2d2fad5eb5b83881ae0b26620f1c4ecedea3782e93b622c8f124a2231b95f1bf",
+  "implementations": {
+    "cuda": "cuda_b256",
+    "numpy": "array_roll"
+  },
+  "extra_cases": [
+    [
+      257,
+      383
+    ]
+  ]
+}

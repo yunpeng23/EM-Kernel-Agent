@@ -12,8 +12,8 @@
 
 外部源码的[策略与反例](../../../knowledge/strategies/TE2D_UPSTREAM.md)供调研，未纳入当前执行范围。
 
-先按[主流程](../../../README.md)确认开发任务与验收。单独确认优化任务后才在仓库根目录执行以下命令。
+[正式实验与归档命令](../../../docs/RUNNING.md#冻结基准实验入口)说明如何核对发布清单、建立预算和复测。已结束的优化批次只用于查询。新优化需按[主流程](../../../README.md)单独确认。已验证的[候选 07 流程回放](reports/optimize/optimization-02.md#22-候选-07-工程回放)不参与采纳。
 
 ```bash
-python -m agent optimize --task projects/fdfd/scalar_transverse_electric_2d/optimization-task.json
+python -m agent campaign status --task projects/fdfd/scalar_transverse_electric_2d/optimization-task.json
 ```

@@ -16,3 +16,5 @@ description: 单 agent 电磁算子工作流的 kernel-release 阶段。
 发布经人工确认的版本后，在项目 `baseline/README.md` 记录算子库、完整提交、实现 ID、调用参数、适用范围及开发或优化报告和验证证据链接。从独立算子库的固定提交提取本算子源码及必要公共依赖，按框架原目录结构存入项目的 `baseline/source/`，逐文件核对发布版本。优化实验在 `experiments/` 中进行，保持基线快照冻结。启动优化前核对任务书、执行配置及实际选择的基线，发现差异先修正。进行中的优化任务沿用已冻结的发布基线。
 
 同一任务保持基准冻结，候选可作为后续方案的直接父版本。优化版本经人工采纳、授权发布并核对提交后，更新 `baseline/README.md` 与 `baseline/source/`，保留旧提交和报告索引。新基准另起分析编号，同一基准持续更新原分析。
+
+发布后按 docs/DEVELOPMENT.md 的发布清单规范保存 baseline/release.json，调用 agent.baseline.verify 核对发布提交和快照后再交接优化。
