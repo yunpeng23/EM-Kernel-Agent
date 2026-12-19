@@ -24,7 +24,7 @@ python -m agent validate --operator fdfd.scalar_transverse_electric_2d --backend
 python -m agent campaign status --task projects/fdfd/scalar_transverse_electric_2d/optimization-task.json
 ```
 
-当前 CUDA 搜索 block size 64/128/256/512，CSR 每线程一行，TE/Yee 每线程一个输出。独立采集使用 `diagnose`。未实现自动共享内存搜索、warp-per-row、FEM 装配或完整求解器优化。CUDA 不可用明确失败，不用 CPU 冒充 GPU。
+当前 CUDA 搜索 block size 64/128/256/512，二维标量横电基准每线程一个输出。独立采集使用 `diagnose`。未实现自动共享内存搜索、warp-per-row、FEM 装配或完整求解器优化。CUDA 不可用明确失败，不用 CPU 冒充 GPU。
 
 正确性不通过拒绝候选；无可靠收益、退化或波动过大则保留基线。预算耗尽保留完整与部分证据。新增方向、代码评审和知识提炼由同一 agent 在任务授权内继续；正式采纳和发布依据实际用户决定。
 

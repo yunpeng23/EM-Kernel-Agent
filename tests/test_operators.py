@@ -8,6 +8,17 @@ from emkernels.workloads import make_case
 
 
 class OperatorTests(unittest.TestCase):
+    def test_registered_operator_scope(self):
+        from emkernels.registry import list_operators
+        from emkernels.workloads import development_task
+        self.assertEqual(list(OPERATORS), ['fdfd.scalar_transverse_electric_2d'])
+        self.assertEqual(list_operators(), list(OPERATORS))
+        for old in ('csr_spmv', 'yee_e'):
+            with self.assertRaises(ValueError):
+                candidates(old, Backend('numpy'))
+            with self.assertRaises(ValueError):
+                development_task(old, 'numpy', {'cases': [[3, 5]]})
+
     def test_all_cpu_candidates_against_reference_and_physics(self):
         backend = Backend('numpy')
         for operator in OPERATORS:
@@ -68,6 +79,6 @@ class CUDAOperatorTests(unittest.TestCase):
                     validate(candidate, operator, backend)
                     # Additional actual launch-boundary sizes.
                     for size in (63, 64, 65, 255, 256, 257):
-                        shape = (size, 1, 1) if operator == 'yee_e' else (size, 3)
-                        dtype = 'float32' if operator == 'yee_e' else 'complex64'
+                        shape = (size, 3)
+                        dtype = 'complex64'
                         check(candidate, make_case(operator, shape, dtype, size), backend)

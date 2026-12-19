@@ -1,0 +1,8 @@
+{
+  "name": "yee_electric_field_update_3d",
+  "operator": "fdtd.yee_electric_field_update_3d",
+  "framework": "EM-Kernel-Lib",
+  "development_task": "development-task.md",
+  "contract": "development-task.md",
+  "backend_targets": ["numpy", "cuda"]
+}

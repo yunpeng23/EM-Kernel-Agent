@@ -4,9 +4,7 @@
   "source": "frameworks/EM-Kernel-Lib",
   "framework_sources": {"fdfd.scalar_transverse_electric_2d": "frameworks/EM-Kernel-Lib"},
   "operators": [
-    "csr_spmv",
-    "fdfd.scalar_transverse_electric_2d",
-    "yee_e"
+    "fdfd.scalar_transverse_electric_2d"
   ],
   "backends": [
     "numpy",

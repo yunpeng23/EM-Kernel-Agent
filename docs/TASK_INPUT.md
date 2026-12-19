@@ -40,9 +40,9 @@
 | 字段 | 要求 |
 | --- | --- |
 | `name` | 必填；首位字母/数字，后续字母/数字/下划线/连字符，总长 1–64；决定输出项目目录 |
-| `operator` | 必填；`csr_spmv`、`fdfd.scalar_transverse_electric_2d`、`yee_e` |
+| `operator` | 必填；`fdfd.scalar_transverse_electric_2d` |
 | `backend` | 必填；`numpy` 或 `cuda`，CUDA 不静默回退 |
-| `dtype` | 必填；CSR/TE 为 complex64/complex128，Yee 为 float32/float64 |
+| `dtype` | 必填；complex64 或 complex128 |
 | `cases` | 必填；1–8 个规格，每维正整数不超过 1000000，每规格维度乘积不超过 2000000 |
 | `seed` | 必填；整数 0 到 2**32-1 |
 | `budget` | 必填；恰含 max_candidates（1–32 整数）、max_seconds（正有限数，≤86400） |
@@ -52,9 +52,7 @@
 | `candidates` | 可选；非空、唯一的已登记候选 ID 列表；不包含基线 |
 | `device` | 可选；非负整数，默认逻辑设备 0 |
 
-TE 规格为 `[nx, ny]`，Yee 为 `[nx, ny, nz]`。CSR 的 `[rows, average]` 是生成参数，不是矩阵行列尺寸；列数为 rows+3，每行非零数在 0 到 2*average 随机生成，可有空行、重复和无序列。当前不直接加载用户矩阵或真实网格。
-
-TE 可覆盖 `spacing`（两个正数）、`omega`（非负）、`mu`（正数）；Yee 可覆盖 `spacing`（三个正数）、`dt`（正数）；CSR 无物理参数。默认参数与生成方式以 `frameworks/EM-Kernel-Lib/workloads.py` 为准。
+二维标量横电算子规格为 `[nx, nz]`，可覆盖 `spacing`（两个正数）、`omega`（非负）和 `mu`（正数）。默认参数与生成方式以 `frameworks/EM-Kernel-Lib/workloads.py` 为准。
 
 未指定 candidates 时搜索登记候选；指定后按 ID 匹配，并受 max_candidates 截断。`mode`、`kind`、`source`、`contract`、`task_type`、`max_runs` 及任意 shell 命令都不是支持的顶层字段。不要把规划 JSON 直接传给优化 CLI。
 
