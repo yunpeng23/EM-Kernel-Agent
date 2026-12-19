@@ -21,7 +21,7 @@ def main(argv):
         parser.add_argument('mode', choices=['export', 'restore'])
         parser.add_argument('archive', type=Path)
     elif command == 'campaign':
-        parser.add_argument('mode', choices=['begin', 'status', 'recover', 'close'])
+        parser.add_argument('mode', choices=['begin', 'status', 'recover', 'close', 'pause', 'resume', 'extend', 'prepare'])
         for field in ('seconds', 'rounds', 'candidates', 'diagnostics'):
             parser.add_argument('--' + field, type=int)
     else:
@@ -44,9 +44,39 @@ def main(argv):
             with project_lock(project):
                 print('files:', transfer(project, args.archive, args.mode == 'restore'))
             return 0
-        pin, _ = verify(project)
         if args.task.name != 'optimization-task.json' or task['backend'] != 'cuda':
             raise ValueError('use the confirmed CUDA optimization-task.json')
+        if command == 'campaign' and args.mode in ('status', 'prepare'):
+            with project_lock(project):
+                path = project / 'optimization-state.json'
+                state = json.loads(path.read_text()) if path.exists() else None
+                if args.mode == 'status' and state and state['status'] == 'closed':
+                    print(json.dumps(state, indent=2, ensure_ascii=False))
+                    return 0
+                if args.mode == 'prepare':
+                    from agent.workflow import write_json
+                    pin, _ = verify(project)
+                    if task['operator'] != pin['operator'] or (state and state['status'] != 'closed'):
+                        raise ValueError('prepare requires matching operator and no open campaign')
+                    if state:
+                        if not state.get('release'):
+                            raise ValueError('archive legacy state with its original release first')
+                        folder = project / 'reports/optimize/history'
+                        folder.mkdir(parents=True, exist_ok=True)
+                        archives = list(folder.glob('campaign-*.json'))
+                        if not any(json.loads(f.read_text()) == state for f in archives):
+                            numbers = [int(f.stem.split('-')[-1]) for f in archives]
+                            number = max(numbers, default=0) + 1
+                            write_json(folder / f'campaign-{number:02}.json', state)
+                    task['baseline'] = pin['implementations']['cuda']
+                    task.pop('candidates', None)
+                    validate_task(task)
+                    write_json(args.task, task)
+                    if state:
+                        path.unlink()
+                    print('prepared', pin['commit'], task['baseline'])
+                    return 0
+        pin, _ = verify(project)
         if task.get('baseline') != pin['implementations']['cuda'] or task['operator'] != pin['operator']:
             raise ValueError('release and task mismatch')
         if command == 'campaign':
@@ -56,9 +86,12 @@ def main(argv):
                     if None in (args.seconds, args.rounds, args.candidates, args.diagnostics):
                         parser.error('provide all four confirmed limits')
                     ledger.begin(args.seconds, args.rounds, args.candidates, args.diagnostics)
-                elif args.mode == 'close' and ledger.data:
-                    ledger.data.update(status='closed')
-                    ledger.save()
+                elif args.mode in ('close', 'pause', 'resume'):
+                    ledger.change(args.mode)
+                elif args.mode == 'extend':
+                    limits = {k: getattr(args, k) for k in ('seconds', 'rounds', 'candidates', 'diagnostics')
+                              if getattr(args, k) is not None}
+                    ledger.change('extend', **limits)
                 elif args.mode == 'recover':
                     if not ledger.data or not ledger.data['history'] or ledger.data['history'][-1]['status'] != 'running':
                         raise ValueError('no interrupted reservation')

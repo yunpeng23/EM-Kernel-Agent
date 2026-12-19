@@ -40,10 +40,10 @@
 | 字段 | 要求 |
 | --- | --- |
 | `name` | 必填；首位字母/数字，后续字母/数字/下划线/连字符，总长 1–64；决定输出项目目录 |
-| `operator` | 必填；`fdfd.scalar_transverse_electric_2d` |
+| `operator` | 必填；`fdfd.scalar_transverse_electric_2d` 或 `fdtd.yee_electric_field_update_3d` |
 | `backend` | 必填；`numpy` 或 `cuda`，CUDA 不静默回退 |
-| `dtype` | 必填；complex64 或 complex128 |
-| `cases` | 必填；1–8 个规格，每维正整数不超过 1000000，每规格维度乘积不超过 2000000 |
+| `dtype` | 必填；FDFD 使用 complex64 或 complex128，Yee 使用 float32 或 float64 |
+| `cases` | 必填；1–8 个规格，每维正整数不超过 1000000，每规格维度乘积不超过 16777216 |
 | `seed` | 必填；整数 0 到 2**32-1 |
 | `budget` | 必填；恰含 max_candidates（1–32 整数）、max_seconds（正有限数，≤86400） |
 | `measurement` | 必填；恰含 warmup（1–100）、repeats（5–101）、batch（1–1000），均整数 |

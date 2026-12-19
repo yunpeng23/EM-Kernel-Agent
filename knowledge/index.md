@@ -18,3 +18,5 @@
 | 参考 | [电磁与数值来源](references/ELECTROMAGNETICS.md) | Yee、CSR 和项目独立 reference 的用途与限制 |
 
 原始实验保存在 runs，未经复核不把单次结果变成通用策略。硬件档案可按实际型号新增，不预填未知规格。
+
+- [三维 Yee 更新 RTX 4060 Ti 实测观察](strategies/YEE3D_RTX4060TI.md) — 分量融合核级改善、整算子联合验收未达标及索引/缓存反例。

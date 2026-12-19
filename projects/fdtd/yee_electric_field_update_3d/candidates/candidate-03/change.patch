@@ -1,0 +1,69 @@
+diff --git a/ops/fdtd/yee_electric_field_update_3d.py b/ops/fdtd/yee_electric_field_update_3d.py
+index 9bcd96a..3a8dddc 100644
+--- a/ops/fdtd/yee_electric_field_update_3d.py
++++ b/ops/fdtd/yee_electric_field_update_3d.py
+@@ -88,6 +88,11 @@ def yee_electric_field_update_3d(e, h, epsilon, sigma, spacing, dt, *,
+         raise ValueError('grid exceeds CUDA x limit')
+     out = xp.empty_like(e)
+     dimensions = tuple(np.int64(n) for n in e.shape[1:])
++    if implementation == 'cuda_march' and True:
++        nx, ny, nz = e.shape[1:]
++        variant = _kernel('float' if scalar is np.float32 else 'double', '_march')
++        variant(((((nx+7)//8)*ny*nz + 255)//256,), (threads,), (e, h, epsilon, sigma, out, *dimensions, *steps, dt))
++        return out
+     if implementation == 'cuda_cell' and True:
+         nx, ny, nz = e.shape[1:]
+         variant = _kernel('float' if scalar is np.float32 else 'double', '_cell')
+diff --git a/registry/fdtd/yee_electric_field_update_3d.py b/registry/fdtd/yee_electric_field_update_3d.py
+index cde5cc8..eea6c5b 100644
+--- a/registry/fdtd/yee_electric_field_update_3d.py
++++ b/registry/fdtd/yee_electric_field_update_3d.py
+@@ -3,10 +3,10 @@ from types import MappingProxyType
+ from ...ops.fdtd import yee_electric_field_update_3d as call
+ 
+ defaults = {'numpy': 'numpy_roll', 'cuda': 'cuda_b256'}
+-blocks = {'cuda_b256': 256, 'cuda_cell': 256}
++blocks = {'cuda_b256': 256, 'cuda_march': 256, 'cuda_cell': 256}
+ _OPTIONS = {
+     'numpy': MappingProxyType({'numpy_roll': 'Periodic finite differences with NumPy'}),
+-    'cuda': MappingProxyType({'cuda_cell': 'cell', 'cuda_b256': 'One thread per electric edge, 256 threads per block'}),
++    'cuda': MappingProxyType({'cuda_march': 'march', 'cuda_cell': 'cell', 'cuda_b256': 'One thread per electric edge, 256 threads per block'}),
+ }
+ 
+ 
+diff --git a/src/fdtd/yee_electric_field_update_3d_march.cu b/src/fdtd/yee_electric_field_update_3d_march.cu
+new file mode 100644
+index 0000000..02e0c8e
+--- /dev/null
++++ b/src/fdtd/yee_electric_field_update_3d_march.cu
+@@ -0,0 +1,30 @@
++#include "fdtd/yee_electric_field_update_3d.cuh"
++
++using Real = REAL_TYPE;
++using Index = long long;
++
++extern "C" __global__ void yee_electric_field_update_3d(
++    const Real* e, const Real* h, const Real* epsilon, const Real* sigma,
++    Real* next, Index nx, Index ny, Index nz, Real dx, Real dy, Real dz, Real dt) {
++    const Index id = Index(blockIdx.x)*blockDim.x + threadIdx.x;
++    const Index plane = ny*nz, count = nx*plane;
++    const Real *hx=h, *hy=h+count, *hz=h+2*count;
++    if (id >= ((nx+7)/8)*plane) return;
++    const Index first = id + 7*(id/plane)*plane;
++    const Index xm=previous_edge(first,plane,nx);
++    Real py=hy[xm], pz=hz[xm];
++    for (Index q=first; q<count && q<first+8*plane; q+=plane) {
++        const Index ym=previous_edge(q,nz,ny), zm=previous_edge(q,1,nz);
++        const Real x=hx[q], y=hy[q], z=hz[q];
++        const Real curls[3] = {(z-hz[ym])/dy-(y-hy[zm])/dz,
++                               (x-hx[zm])/dz-(z-pz)/dx,
++                               (y-py)/dx-(x-hx[ym])/dy};
++        #pragma unroll
++        for (int c=0; c<3; ++c) {
++            const Index edge=q+c*count;
++            const Real eps=epsilon[edge], loss=sigma[edge]*dt*Real(0.5);
++            next[edge]=((eps-loss)*e[edge]+dt*curls[c])/(eps+loss);
++        }
++        py=y; pz=z;
++    }
++}

@@ -42,6 +42,7 @@ EM-Kernel-Agent/
 │       └── calibrate.py       显存、缓存、计算和空核校准
 ├── tests/                     公共流程、实验隔离与算子回归测试
 ├── docs/                      流程与技术规范
+├── workspace/defaults/        新开发与优化任务的默认参数
 └── workspace/templates/       任务书、阶段提示词、实验和报告模板
 ```
 
@@ -75,19 +76,20 @@ projects/fdfd/scalar_transverse_electric_2d/
 ├── development-task.md            开发任务书与确认记录
 ├── optimization-task.md           优化任务书与确认记录
 ├── optimization-task.json         正式 CUDA 执行配置
-├── optimization-task.cpu.json     CPU 检查配置
+├── optimization-task.cpu.json     可选 CPU 检查配置
 ├── optimization-state.json        campaign begin 后生成的累计状态
-├── reference/                     外部成熟实现，仅供分析
+├── reference/                     按需建立，外部实现仅供分析
 │   ├── README.md                   来源、版本与适用范围
 │   └── source/                     参考源码
 ├── baseline/                      当前发布基准
 │   ├── README.md                   版本说明与证据索引
 │   ├── release.json                发布提交、清单摘要与实现 ID
-│   └── source/                     经核对的发布源码快照
+│   ├── source/                     经核对的发布源码快照
+│   └── history/                    历史发布快照
 ├── analysis/
 │   └── optimization-analysis-01.md  基准分析、瓶颈假设与候选排序
 ├── candidates/
-│   ├── README.md                   候选索引
+│   ├── README.md                   可选候选索引
 │   └── candidate-07/               以第 7 个候选为例
 │       ├── README.md               方案、父版本与风险
 │       ├── change.patch            相对直接父版本的改动
@@ -102,7 +104,8 @@ projects/fdfd/scalar_transverse_electric_2d/
 │   │   ├── development-01.md       首版交付与补验
 │   │   └── development-review-01.md  开发评审
 │   └── optimize/
-│       └── optimization-02.md      第二批全部候选汇总
+│       ├── optimization-01.md      同一基准所有批次及最优版本
+│       └── history/                已关闭的执行台账与配置
 └── runs/                          本机生成，默认不随 Git 同步
     ├── check-01/                  手工检查、回归与审计证据
     └── run-01/                    计时或独立诊断的配置、日志与原始数据

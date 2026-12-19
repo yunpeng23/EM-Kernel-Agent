@@ -1,0 +1,18 @@
+{
+  "baseline": "published",
+  "reference": "auto",
+  "device": "local_nvidia",
+  "workloads": "inherit",
+  "correctness": "inherit",
+  "scope": "preserve_interface_layout_precision_physics",
+  "objective": "operator_latency",
+  "initial_candidates": 10,
+  "allow_combination": true,
+  "allow_dynamic_candidates": true,
+  "budget_minutes": 30,
+  "min_improvement": 0.05,
+  "max_case_regression": 0.03,
+  "ncu": "auto",
+  "independent_retest": true,
+  "constraints": []
+}

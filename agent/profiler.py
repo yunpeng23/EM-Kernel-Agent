@@ -56,20 +56,26 @@ def worker(path):
             trace.end_trace()
 
 
+def build_activity(tmp, result, log, timeout):
+    """Build the common activity collector for development or frozen diagnostics."""
+    cuda = Path(os.getenv('CUDA_HOME', '/usr/local/cuda'))
+    lib = Path(os.getenv('CUPTI_LIB_DIR', cuda / 'lib64'))
+    binary = Path(tmp) / 'activity.so'
+    build = ['g++', '-shared', '-fPIC', str(Path(__file__).with_name('activity.cpp')),
+             '-I' + str(cuda / 'include'), '-L' + str(lib), '-Wl,-rpath,' + str(lib),
+             '-lcupti', '-o', str(binary)]
+    result['build'] = build
+    result['cupti_library'] = str((lib / 'libcupti.so').resolve())
+    subprocess.run(build, check=True, stdout=log, stderr=log, timeout=timeout)
+    result['binary_sha256'] = hashlib.sha256(binary.read_bytes()).hexdigest()
+    return binary
+
+
 def profile(path, request, result, timeout):
     command = [sys.executable, '-B', '-m', 'agent.profiler', str(path)]
     with tempfile.TemporaryDirectory() as tmp, (path / 'diagnostic.log').open('w') as log:
         if request['tool'] == 'cupti':
-            cuda = Path(os.getenv('CUDA_HOME', '/usr/local/cuda'))
-            lib = Path(os.getenv('CUPTI_LIB_DIR', cuda / 'lib64'))
-            binary = Path(tmp) / 'activity.so'
-            build = ['g++', '-shared', '-fPIC', str(Path(__file__).with_name('activity.cpp')),
-                     '-I' + str(cuda / 'include'), '-L' + str(lib), '-Wl,-rpath,' + str(lib),
-                     '-lcupti', '-o', str(binary)]
-            result['build'] = build
-            result['cupti_library'] = str((lib / 'libcupti.so').resolve())
-            subprocess.run(build, check=True, stdout=log, stderr=log, timeout=timeout)
-            result['binary_sha256'] = hashlib.sha256(binary.read_bytes()).hexdigest()
+            binary = build_activity(tmp, result, log, timeout)
             command.append(str(binary))
         else:
             result['ncu_version'] = subprocess.check_output(['ncu', '--version'], text=True)

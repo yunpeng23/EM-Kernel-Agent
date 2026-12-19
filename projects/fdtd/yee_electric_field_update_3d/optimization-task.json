@@ -1,0 +1,39 @@
+{
+  "operator": "fdtd.yee_electric_field_update_3d",
+  "backend": "cuda",
+  "name": "yee_electric_field_update_3d",
+  "seed": 20261219,
+  "dtype": "float32",
+  "cases": [
+    [
+      64,
+      64,
+      64
+    ],
+    [
+      128,
+      128,
+      128
+    ],
+    [
+      256,
+      256,
+      256
+    ]
+  ],
+  "measurement": {
+    "warmup": 5,
+    "repeats": 21,
+    "batch": 30
+  },
+  "budget": {
+    "max_seconds": 180,
+    "max_candidates": 10
+  },
+  "device": 0,
+  "acceptance": {
+    "min_speedup": 1.05,
+    "max_regression": 0.05
+  },
+  "baseline": "cuda_b256"
+}

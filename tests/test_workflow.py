@@ -78,6 +78,24 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(profile.call_args.args[0]['backend'], 'cuda')
             self.assertFalse(list(Path(directory).rglob('.run.lock')))
 
+    def test_cupti_collects_only_inside_profile_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'task.json'
+            path.write_text(json.dumps(spec()))
+            with patch.object(bench_operator, 'ROOT', Path(directory)), \
+                    patch.object(bench_operator, 'profile_case') as profile, \
+                    patch('agent.profiler.build_activity', return_value='collector.so'), \
+                    patch('ctypes.CDLL') as load, patch.object(bench_operator, 'benchmark') as bench, \
+                    patch('builtins.print'):
+                status = bench_operator.main('fdfd.scalar_transverse_electric_2d', [
+                    '--task', str(path), '--backend', 'cuda', '--profile', 'cuda_b256',
+                    '--profile-calls', '31', '--cupti'])
+            self.assertEqual(status, 0)
+            self.assertIs(profile.call_args.kwargs['trace'], load.return_value)
+            self.assertEqual(profile.call_args.args[-1], 31)
+            bench.assert_not_called()
+            self.assertFalse(list(Path(directory).rglob('.run.lock')))
+
     def test_all_task_files_load(self):
         project = ROOT / 'projects/fdfd/scalar_transverse_electric_2d'
         paths = [project / 'optimization-task.json', project / 'optimization-task.cpu.json']
@@ -180,6 +198,9 @@ class WorkflowTests(unittest.TestCase):
             return dict(case='x', samples=[dict(baseline={'host_sync_ms': baseline},
                                                candidate={'host_sync_ms': candidate}) for _ in range(9)])
         acceptance = spec()['acceptance']
+        case = summarize([measured(1, 1.2)], 'numpy', acceptance, 1)['cases'][0]
+        self.assertAlmostEqual(case['paired_time_change'], 0.2)
+        self.assertEqual(case['candidate_relative_iqr'], 0)
         self.assertFalse(summarize([measured(1, 1)], 'numpy', acceptance, 1)['eligible_for_recommendation'])
         self.assertTrue(summarize([measured(2, 1)], 'numpy', acceptance, 1)['eligible_for_recommendation'])
         self.assertFalse(summarize([measured(2, 1), measured(1, 1.2)], 'numpy', acceptance, 1)['eligible_for_recommendation'])

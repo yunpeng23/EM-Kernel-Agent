@@ -1,0 +1,13 @@
+{
+  "category": "auto",
+  "reference": "auto",
+  "literature": "auto",
+  "device": "local_nvidia",
+  "dtype": "from_reference",
+  "layout": "from_reference",
+  "workloads": "small_medium_large",
+  "correctness": "independent_cpu_and_physics",
+  "objective": "correct_callable_measured",
+  "budget_minutes": 20,
+  "constraints": []
+}

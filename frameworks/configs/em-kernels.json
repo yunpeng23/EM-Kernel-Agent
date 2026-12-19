@@ -2,9 +2,13 @@
   "name": "em-kernels",
   "kind": "local",
   "source": "frameworks/EM-Kernel-Lib",
-  "framework_sources": {"fdfd.scalar_transverse_electric_2d": "frameworks/EM-Kernel-Lib"},
+  "framework_sources": {
+    "fdfd.scalar_transverse_electric_2d": "frameworks/EM-Kernel-Lib",
+    "fdtd.yee_electric_field_update_3d": "frameworks/EM-Kernel-Lib"
+  },
   "operators": [
-    "fdfd.scalar_transverse_electric_2d"
+    "fdfd.scalar_transverse_electric_2d",
+    "fdtd.yee_electric_field_update_3d"
   ],
   "backends": [
     "numpy",

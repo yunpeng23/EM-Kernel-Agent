@@ -62,7 +62,7 @@ python -m agent campaign close --task "$T"
 
 - `baseline/release.json` 包含完整提交、源码清单摘要、算子名、各后端基准和额外验证尺寸。加载时核对发布提交逐文件内容。冻结包提供参考、工作负载和物理检查。独立实验包只提供被测实现。框架新增算子应通过分类注册表、工作负载生成器、参考和验证入口接入，按算子建立发布清单，通用控制器不内置算子名、形状或候选 ID。
 - `--experiment 02+05+08 --implementation cuda_opt08 --parent 02+05 cuda_opt05` 测直接父版本。正式验收必须另对冻结发布版。已在发布版登记的参数候选可省略实验号。使用 `--replay` 单独做工程回放，不计入优化轮次、不参与推荐，不能代替正式实验或复测。
-- `optimization-state.json` 保留确认任务和发布身份、启动时间与已预留记录。壁钟持续累计，含分析、准备、等待及中断。每次配对调用占一轮，父版对照单列，复测不增加候选数。失败也占额度。正常中断后读取状态继续未执行项。进程崩溃后确认没有活动控制端，核对遗留锁和 run，再清理失效锁，使用 `campaign recover` 将未完成预留记为中断。禁止覆盖已完成 run。新任务开始前归档关闭的状态文件，变更范围需复审。
+- `optimization-state.json` 保留确认任务和发布身份、启动时间与已预留记录。活动壁钟累计分析、准备与执行时间。显式暂停期间冻结余额。每次配对调用占一轮，父版对照单列，复测不增加候选数。失败也占额度。正常中断后读取状态继续未执行项。进程崩溃后确认没有活动控制端，核对遗留锁和 run，再清理失效锁，使用 `campaign recover` 将未完成预留记为中断。禁止覆盖已完成 run。新任务开始前归档关闭的状态文件，变更范围需复审。
 - `initial_pass` 仅为单次统计通过。相同任务、相同候选源码复测再次达标才进入 `ready_for_review`。执行器保留发布基准，实际推荐、采纳、发布与新基准分别由评审和授权决定。状态不代替真实授权。
 
 ## 诊断和证据迁移
@@ -76,3 +76,33 @@ python -m agent evidence restore --task "$T" /tmp/te-evidence.zip
 ```
 
 归档只迁移项目 runs 下的编号目录。只接收可信归档，检查可用空间，按文件核对 SHA-256，遇同名目录拒绝恢复。原始运行路径保留历史值。归档包含本机环境信息，分享前检查隐私，默认不提交 Git。
+
+## 预算管理和基准切换
+
+令 T 指向项目 optimization-task.json。以下命令按场景单独使用。
+
+| 命令 | 场景 |
+|---|---|
+| `python -m agent campaign status --task "$T"` | 查询当前台账，已关闭时可跨发布查看历史身份 |
+| `python -m agent campaign pause --task "$T"` | 等待人工或环境恢复，须先结束在途调用 |
+| `python -m agent campaign resume --task "$T"` | 恢复累计计时 |
+| `python -m agent campaign extend --task "$T" --seconds 1800` | 用户授权后将总上限增至 1800 秒，保留已用额度。候选、轮次及诊断上限也支持同名参数 |
+| `python -m agent campaign prepare --task "$T"` | 新轮确认后，归档已关闭台账到 reports/optimize/history，读取最新 release.json 更新 baseline 并清除旧候选列表；再核对新配置和 begin |
+
+普通文字修订保留台账，数学契约、范围、采样及验收实质变更必须先复审。执行 JSON 与发布身份在活动期间锁定。初测、复测、父版对照、诊断分别计数。复测和父版对照占配对轮次，同一候选只占一次候选额度。历史台账按 release.commit 定位 baseline/history 下的发布快照。旧格式缺少发布身份时先核对历史提交并归档。
+
+## 预览任务默认值
+
+从仓库根目录只读预览新任务的起点。未安装运行依赖时可直接读 workspace/defaults/ 下的 JSON。
+
+```bash
+python -m agent defaults development
+python -m agent defaults optimization
+```
+
+预览不写任务、不启动实验。Agent 根据[参数优先级](WORKFLOW.md#任务参数)解析覆盖项和继承项，将结果写入确认表。确认后按实际采用值转换并逐项对照。执行器继续读取显式执行配置，已有任务不自动套用新默认值。
+
+- 开发由 Agent 追踪总时间。优化的 total_seconds 对应 campaign begin 的 --seconds，单次执行的 budget.max_seconds 单独配置。
+- initial_candidates 仅决定首批计划。根据组合、追加、独立复测和父版对照计划，在确认表提出整轮 --candidates、--rounds、--diagnostics 上限。关闭追加时不超出确认清单，关闭组合时只探索单机制。不得将首批数量直接当作整轮或单次执行上限。
+- 优化执行 JSON 使用 acceptance.min_speedup = 1 + min_improvement 和 acceptance.max_regression = max_case_regression。默认 1.05× 指基准时间除以候选时间，单规格候选时间最多为基准的 1.03 倍。CUDA 使用整算子 Event 配对计时，保留置信区间与独立复测要求。
+- NCU 自动模式在可用时独立采集，缺权限注明未测。必须模式不可用时报告阻塞，关闭时跳过 NCU。指定提交必须与本轮冻结发布身份一致，切换前先解决差异。

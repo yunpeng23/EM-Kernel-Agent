@@ -1,0 +1,127 @@
+diff --git a/ops/fdtd/yee_electric_field_update_3d.py b/ops/fdtd/yee_electric_field_update_3d.py
+index 353b034..731f52b 100644
+--- a/ops/fdtd/yee_electric_field_update_3d.py
++++ b/ops/fdtd/yee_electric_field_update_3d.py
+@@ -9,10 +9,10 @@ ROOT = Path(__file__).resolve().parents[2]
+ NAME = 'yee_electric_field_update_3d'
+ 
+ 
+-@lru_cache(maxsize=2)
+-def _kernel(precision):
++@lru_cache(maxsize=8)
++def _kernel(precision, suffix=''):
+     import cupy as cp
+-    source = (ROOT / 'src' / 'fdtd' / (NAME + '.cu')).read_text()
++    source = (ROOT / 'src' / 'fdtd' / (NAME + suffix + '.cu')).read_text()
+     return cp.RawKernel(source, NAME, options=('--std=c++17', '-I' + str(ROOT / 'include'),
+                                                '-DREAL_TYPE=' + precision))
+ 
+@@ -88,6 +88,17 @@ def yee_electric_field_update_3d(e, h, epsilon, sigma, spacing, dt, *,
+         raise ValueError('grid exceeds CUDA x limit')
+     out = xp.empty_like(e)
+     dimensions = tuple(np.int64(n) for n in e.shape[1:])
++    if implementation == 'cuda_opt24':
++        nx, ny, nz = e.shape[1:]
++        precision = 'float' if scalar is np.float32 else 'double'
++        args = (e, h, epsilon, sigma, out, *dimensions, *steps, dt)
++        if (ny+3)//4 <= 65535 and (nx+1)//2 <= 65535:
++            kernel = _kernel(precision, '_march2')
++            kernel(((nz+31)//32, (ny+3)//4, (nx+1)//2), (32,4,1), args)
++            return out
++        kernel = _kernel(precision, '_cell')
++        kernel(((nx*ny*nz+threads-1)//threads,), (threads,), args)
++        return out
+     kernel = _kernel('float' if scalar is np.float32 else 'double')
+     kernel((grid,), (threads,), (e, h, epsilon, sigma, out, *dimensions, *steps, dt))
+     return out
+diff --git a/registry/fdtd/yee_electric_field_update_3d.py b/registry/fdtd/yee_electric_field_update_3d.py
+index 0f54b58..c6c3dd6 100644
+--- a/registry/fdtd/yee_electric_field_update_3d.py
++++ b/registry/fdtd/yee_electric_field_update_3d.py
+@@ -2,11 +2,11 @@ from types import MappingProxyType
+ 
+ from ...ops.fdtd import yee_electric_field_update_3d as call
+ 
+-defaults = {'numpy': 'numpy_roll', 'cuda': 'cuda_b256'}
+-blocks = {'cuda_b256': 256}
++defaults = {'numpy': 'numpy_roll', 'cuda': 'cuda_opt24'}
++blocks = {'cuda_b256': 256, 'cuda_opt24': 128}
+ _OPTIONS = {
+     'numpy': MappingProxyType({'numpy_roll': 'Periodic finite differences with NumPy'}),
+-    'cuda': MappingProxyType({'cuda_b256': 'One thread per electric edge, 256 threads per block'}),
++    'cuda': MappingProxyType({'cuda_opt24': '显式坐标融合＋x 推进两层', 'cuda_b256': 'One thread per electric edge, 256 threads per block'}),
+ }
+ 
+ 
+diff --git a/src/fdtd/yee_electric_field_update_3d_cell.cu b/src/fdtd/yee_electric_field_update_3d_cell.cu
+new file mode 100644
+index 0000000..6aa7322
+--- /dev/null
++++ b/src/fdtd/yee_electric_field_update_3d_cell.cu
+@@ -0,0 +1,27 @@
++#include "fdtd/yee_electric_field_update_3d.cuh"
++
++using Real = REAL_TYPE;
++using Index = long long;
++
++extern "C" __global__ void yee_electric_field_update_3d(
++    const Real* e, const Real* h, const Real* epsilon, const Real* sigma,
++    Real* next, Index nx, Index ny, Index nz, Real dx, Real dy, Real dz, Real dt) {
++    const Index id = Index(blockIdx.x)*blockDim.x + threadIdx.x;
++    const Index plane = ny*nz, count = nx*plane;
++    const Real *hx=h, *hy=h+count, *hz=h+2*count;
++    if (id >= count) return;
++    const Index q=id;
++    const Index xm=previous_edge(q,plane,nx);
++    const Real py=hy[xm], pz=hz[xm];
++    const Index ym=previous_edge(q,nz,ny), zm=previous_edge(q,1,nz);
++    const Real x=hx[q], y=hy[q], z=hz[q];
++    const Real curls[3] = {(z-hz[ym])/dy-(y-hy[zm])/dz,
++                           (x-hx[zm])/dz-(z-pz)/dx,
++                           (y-py)/dx-(x-hx[ym])/dy};
++    #pragma unroll
++    for (int c=0; c<3; ++c) {
++        const Index edge=q+c*count;
++        const Real eps=epsilon[edge], loss=sigma[edge]*dt*Real(0.5);
++        next[edge]=((eps-loss)*e[edge]+dt*curls[c])/(eps+loss);
++    }
++}
+diff --git a/src/fdtd/yee_electric_field_update_3d_march2.cu b/src/fdtd/yee_electric_field_update_3d_march2.cu
+new file mode 100644
+index 0000000..f34f547
+--- /dev/null
++++ b/src/fdtd/yee_electric_field_update_3d_march2.cu
+@@ -0,0 +1,33 @@
++#include "fdtd/yee_electric_field_update_3d.cuh"
++
++using Real = REAL_TYPE;
++using Index = long long;
++
++extern "C" __global__ void yee_electric_field_update_3d(
++    const Real* e, const Real* h, const Real* epsilon, const Real* sigma,
++    Real* next, Index nx, Index ny, Index nz, Real dx, Real dy, Real dz, Real dt) {
++    const Index k = Index(blockIdx.x)*blockDim.x + threadIdx.x;
++    const Index j = Index(blockIdx.y)*blockDim.y + threadIdx.y;
++    const Index first = Index(blockIdx.z)*2;
++    if (k >= nz || j >= ny) return;
++    const Index plane = ny*nz, count = nx*plane;
++    const Real *hx=h, *hy=h+count, *hz=h+2*count;
++    if (first >= nx) return;
++    const Index start=(first*ny+j)*nz+k;
++    const Index xm=first ? start-plane : start+(nx-1)*plane;
++    Real py=hy[xm], pz=hz[xm];
++    for (Index i=first, q=start; i<nx && i<first+2; ++i,q+=plane) {
++    const Index ym=(j ? q-nz : q+(ny-1)*nz), zm=(k ? q-1 : q+nz-1);
++    const Real x=hx[q], y=hy[q], z=hz[q];
++    const Real curls[3] = {(z-hz[ym])/dy-(y-hy[zm])/dz,
++                           (x-hx[zm])/dz-(z-pz)/dx,
++                           (y-py)/dx-(x-hx[ym])/dy};
++    #pragma unroll
++    for (int c=0; c<3; ++c) {
++        const Index edge=q+c*count;
++        const Real eps=epsilon[edge], loss=sigma[edge]*dt*Real(0.5);
++        next[edge]=((eps-loss)*e[edge]+dt*curls[c])/(eps+loss);
++    }
++        py=y; pz=z;
++    }
++}

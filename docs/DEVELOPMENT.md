@@ -138,3 +138,7 @@ CUDA 请求失败必须明确失败，不能回退 CPU 后记为 GPU 验证。�
 ## 发布清单
 
 确认提交后，在 baseline/release.json 记录完整 commit、operator、各后端 implementations 和额外正确性尺寸 extra_cases。inventory_sha256 使用 `agent.baseline.digest(agent.source_inventory.inventory(source))` 计算。通过 [campaign status](RUNNING.md#冻结基准实验入口) 核对已配置项目的发布快照。尚无优化任务时直接调用 `agent.baseline.verify(project)`。清单与 source/ 同步归档，保留旧发布身份。
+
+开发和优化分别维护一份任务书，原位修订并追加修订原因、确认依据和实际决定。默认只在任务书确认和最终交付审核时等待人工。确认后由当前 Agent 连续完成分析、实施、验证、评审、修复复验、知识检查和交付。用户指定分步、发生真实阻塞或需超出授权时才中断。讲解可选，发布按实际授权执行。
+
+简短请求按 workspace/templates/ 对应阶段提示词处理。起草时读取 workspace/defaults/ 对应 JSON，按 docs/WORKFLOW.md「任务参数」补全第 0 节确认表，集中列出未决问题。确认后按 docs/RUNNING.md 核对实际执行参数，遵守候选数量、组合与追加开关以及累计预算。已有确认值不随默认配置变化。

@@ -1,0 +1,16 @@
+{
+  "operator": "fdtd.yee_electric_field_update_3d",
+  "commit": "4dc29dada666e1e8e1295a8664d0aca1c1c28024",
+  "inventory_sha256": "4fc7909c945ce181fcec4b8302a1bc964cb21c4ede8e759ac4bbd1ab5d275b0e",
+  "implementations": {
+    "cuda": "cuda_opt20",
+    "numpy": "numpy_roll"
+  },
+  "extra_cases": [
+    [
+      17,
+      19,
+      23
+    ]
+  ]
+}

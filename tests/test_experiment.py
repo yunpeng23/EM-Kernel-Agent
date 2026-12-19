@@ -56,6 +56,47 @@ class ExperimentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             directory(self.project, '../07')
 
+    def test_pause_extend_resume_and_editorial_changes(self):
+        ledger = self.ledger()
+        ledger.begin(60, 3, 1, 0)
+        start = ledger.data['started']
+        with patch('agent.budget.time.time', return_value=start + 10):
+            ledger.reserve('screen', '01', 'a')
+            with self.assertRaises(ValueError):
+                ledger.change('pause')
+            ledger.finish('no_confirmed_gain')
+            ledger.change('pause')
+        ledger.task_path.write_text('状态：已确认\n## 1. 补充说明')
+        ledger = self.ledger()
+        with patch('agent.budget.time.time', return_value=start + 110):
+            self.assertEqual(ledger.snapshot()['remaining']['seconds'], 50)
+            with self.assertRaises(ValueError):
+                ledger.reserve('screen', '02', 'b')
+            ledger.change('extend', seconds=90, candidates=2)
+            ledger.change('resume')
+            self.assertEqual(ledger.remaining(), 80)
+            self.assertEqual(ledger.snapshot()['remaining']['candidates'], 1)
+            ledger.change('close')
+        self.assertEqual(self.ledger().snapshot()['remaining']['seconds'], 80)
+
+    def test_closed_status_and_prepare_after_release(self):
+        from agent.controller import main
+        task = self.project / 'optimization-task.json'
+        spec = json.loads((ROOT / OP / task.name).read_text())
+        spec['baseline'] = 'old_cuda'
+        task.write_text(json.dumps(spec))
+        old = dict(self.pin, implementations={'cuda': 'old_cuda'})
+        ledger = Ledger(self.project, spec, old)
+        ledger.begin(60, 3, 1, 0)
+        ledger.change('close')
+        with patch('agent.controller.task_project', return_value=self.project), patch('builtins.print'):
+            for mode in ('status', 'prepare'):
+                self.assertEqual(main(['campaign', mode, '--task', str(task)]), 0)
+        self.assertEqual(json.loads(task.read_text())['baseline'], self.pin['implementations']['cuda'])
+        self.assertFalse(ledger.path.exists())
+        archive, = (self.project / 'reports/optimize/history').glob('*.json')
+        self.assertEqual(json.loads(archive.read_text())['release'], old)
+
     def test_unconfirmed_and_stale_state(self):
         book = self.project / 'optimization-task.md'
         book.write_text('等待确认\n## 1. 历史\n已确认')
@@ -102,6 +143,19 @@ class ExperimentTests(unittest.TestCase):
         self.task['seed'] += 1
         with self.assertRaises(ValueError):
             self.ledger()
+
+    def test_parent_comparison_counts_as_round_not_new_candidate(self):
+        ledger = self.ledger()
+        ledger.begin(30, 3, 2, 0)
+        ledger.reserve('screen', '07/cuda_a', 'a')
+        ledger.finish('no_confirmed_gain')
+        ledger.reserve('parent', '07/cuda_a/parent/06/cuda_b', 'b')
+        ledger.finish('parent_comparison')
+        self.assertEqual(ledger.snapshot()['remaining']['candidates'], 1)
+        self.assertEqual(ledger.snapshot()['remaining']['rounds'], 1)
+        ledger.reserve('screen', '08/cuda_c', 'c')
+        ledger.finish('no_confirmed_gain')
+        self.assertEqual(ledger.snapshot()['remaining']['candidates'], 0)
 
     def test_restore_is_checked_and_never_overwrites(self):
         archive = self.root / 'e.zip'

@@ -332,6 +332,8 @@ def main(argv=None):
     sub = parser.add_subparsers(dest='command', required=True)
     for entry in ('campaign', 'experiment', 'diagnose', 'evidence'):
         sub.add_parser(entry, help='see ' + entry + ' --help')
+    preview = sub.add_parser('defaults', help='preview new task defaults without starting a run')
+    preview.add_argument('stage', choices=('development', 'optimization'))
     sub.add_parser('list', help='list supported electromagnetic operators')
     for command in ('doctor', 'validate'):
         p = sub.add_parser(command)
@@ -345,7 +347,22 @@ def main(argv=None):
     p.add_argument('--device', type=int)
     args = parser.parse_args(argv)
     try:
-        if args.command == 'list':
+        if args.command == 'defaults':
+            path = Path('workspace/defaults') / (args.stage + '.json')
+            values = json.loads(path.read_text())
+            minutes = values.get('budget_minutes')
+            if type(minutes) is not int or minutes <= 0:
+                raise ValueError('invalid default budget')
+            result = dict(defaults=values, total_seconds=minutes * 60)
+            if args.stage == 'optimization':
+                count = values.get('initial_candidates')
+                gain, loss = values.get('min_improvement'), values.get('max_case_regression')
+                if (type(count) is not int or count <= 0 or
+                        any(type(x) not in (float, int) or not 0 <= x < 1 for x in (gain, loss))):
+                    raise ValueError('invalid candidate count or acceptance defaults')
+                result['acceptance'] = dict(min_speedup=1 + gain, max_regression=loss)
+            print(json.dumps(result, indent=2))
+        elif args.command == 'list':
             print(json.dumps(dict(operators=OPERATORS, backends=['numpy', 'cuda']), indent=2))
         elif args.command == 'doctor':
             print(json.dumps(Backend(args.backend, args.device).environment(), indent=2))

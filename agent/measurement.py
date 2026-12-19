@@ -51,6 +51,11 @@ def paired(baseline, candidate, arrays, params, backend, settings, rng, deadline
     return samples
 
 
+def relative_iqr(values):
+    q1, median, q3 = np.percentile(values, [25, 50, 75])
+    return float((q3 - q1) / median)
+
+
 def summarize(case_results, backend_name, acceptance, seed):
     metric = 'device_event_ms' if backend_name == 'cuda' else 'host_sync_ms'
     ratios, details = [], []
@@ -62,7 +67,11 @@ def summarize(case_results, backend_name, acceptance, seed):
         logs = np.log(a / b)
         ratios.append(logs)
         details.append(dict(case=case['case'], baseline_median_ms=float(np.median(a)),
-                            candidate_median_ms=float(np.median(b)), paired_speedup=float(np.exp(np.median(logs)))))
+                            candidate_median_ms=float(np.median(b)),
+                            baseline_relative_iqr=relative_iqr(a),
+                            candidate_relative_iqr=relative_iqr(b),
+                            paired_speedup=float(np.exp(np.median(logs))),
+                            paired_time_change=float(np.exp(-np.median(logs)) - 1)))
     estimate = float(np.exp(np.mean([np.median(x) for x in ratios])))
     rng = np.random.default_rng(seed)
     bootstrap = [np.exp(np.mean([np.median(rng.choice(x, size=len(x), replace=True)) for x in ratios])) for _ in range(500)]

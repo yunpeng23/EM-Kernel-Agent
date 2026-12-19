@@ -26,9 +26,9 @@ $$
 \lambda_h=4\sum_{q\in\{x,z\}}\frac{\sin^2(\pi m_q/N_q)}{h_q^2}.
 $$
 
-## 三维 Yee 电场单步更新（待审）
+## 三维 Yee 电场单步更新（已发布）
 
-拟议契约见 [fdtd.yee_electric_field_update_3d 开发任务书](../projects/fdtd/yee_electric_field_update_3d/development-task.md)。尚未注册或验证。
+确认的单步契约见 [fdtd.yee_electric_field_update_3d 开发任务书](../projects/fdtd/yee_electric_field_update_3d/development-task.md)。[开发报告](../projects/fdtd/yee_electric_field_update_3d/reports/develop/development-01.md)记录实验包的注册、数值与调用验证。首版 b7969c3 已归档，当前发布版 4dc29da 默认 cuda_opt20。
 
 ## 共用验证
 

@@ -4,5 +4,12 @@
   "framework": "EM-Kernel-Lib",
   "development_task": "development-task.md",
   "contract": "development-task.md",
-  "backend_targets": ["numpy", "cuda"]
+  "backend_targets": [
+    "numpy",
+    "cuda"
+  ],
+  "reference": "emkernels.test.fdtd.test_yee_electric_field_update_3d.cpu_reference",
+  "experiment": "experiments/experiment-develop-01",
+  "development_report": "reports/develop/development-01.md",
+  "development_review": "reports/develop/development-review-01.md"
 }

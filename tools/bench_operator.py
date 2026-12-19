@@ -14,7 +14,7 @@ from emkernels.registry import registration
 from emkernels.workloads import development_task, validate_task
 
 
-def profile_case(task, name, index, count):
+def profile_case(task, name, index, count, *, trace=None):
     """Validate and warm up outside NVTX. No profiler time enters paired results."""
     from agent.backends import Backend
     from emkernels.registry.candidates import candidates
@@ -38,6 +38,8 @@ def profile_case(task, name, index, count):
     backend.sync()
     cp = backend.xp
     print(backend.environment(), 'stream', cp.cuda.get_current_stream().ptr, flush=True)
+    if trace is not None:
+        trace.begin_trace()
     cp.cuda.nvtx.RangePush('op')
     try:
         for _ in range(count):
@@ -45,6 +47,8 @@ def profile_case(task, name, index, count):
         backend.sync()
     finally:
         cp.cuda.nvtx.RangePop()
+        if trace is not None:
+            trace.end_trace()
 
 
 def main(operator=None, argv=None):
@@ -62,8 +66,11 @@ def main(operator=None, argv=None):
     parser.add_argument('--max-seconds', type=float)
     parser.add_argument('--profile', metavar='IMPLEMENTATION', help='validate then mark CUDA calls with NVTX op')
     parser.add_argument('--case-index', type=int, default=0)
+    parser.add_argument('--cupti', action='store_true', help='capture only the marked calls with CUPTI')
     parser.add_argument('--profile-calls', type=int, default=1)
     args = parser.parse_args(argv)
+    if args.cupti and not args.profile:
+        parser.error('--cupti requires --profile')
     operator = operator or args.operator
     if operator not in OPERATORS:
         parser.error('unknown operator')
@@ -84,7 +91,18 @@ def main(operator=None, argv=None):
         validate_task(task, development=True)
         if args.profile:
             with project_lock(ROOT / 'projects' / project_path(task['name'])):
-                profile_case(task, args.profile, args.case_index, args.profile_calls)
+                if args.cupti:
+                    import ctypes
+                    import tempfile
+                    from agent.profiler import build_activity
+                    with tempfile.TemporaryDirectory() as tmp:
+                        metadata = {}
+                        binary = build_activity(tmp, metadata, sys.stderr, task['budget']['max_seconds'])
+                        print(json.dumps(metadata), flush=True)
+                        profile_case(task, args.profile, args.case_index, args.profile_calls,
+                                     trace=ctypes.CDLL(str(binary)))
+                else:
+                    profile_case(task, args.profile, args.case_index, args.profile_calls)
             return 0
         name = args.implementation or registration(operator).defaults[args.backend]
         directory, result = benchmark(task, name, root=ROOT)

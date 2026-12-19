@@ -11,7 +11,11 @@ class OperatorTests(unittest.TestCase):
     def test_registered_operator_scope(self):
         from emkernels.registry import list_operators
         from emkernels.workloads import development_task
-        self.assertEqual(list(OPERATORS), ['fdfd.scalar_transverse_electric_2d'])
+        from emkernels import ops
+        expected = ['fdfd.scalar_transverse_electric_2d']
+        if hasattr(ops, 'fdtd'):
+            expected.append('fdtd.yee_electric_field_update_3d')
+        self.assertEqual(list(OPERATORS), expected)
         self.assertEqual(list_operators(), list(OPERATORS))
         for old in ('csr_spmv', 'yee_e'):
             with self.assertRaises(ValueError):
@@ -79,6 +83,8 @@ class CUDAOperatorTests(unittest.TestCase):
                     validate(candidate, operator, backend)
                     # Additional actual launch-boundary sizes.
                     for size in (63, 64, 65, 255, 256, 257):
-                        shape = (size, 3)
-                        dtype = 'complex64'
+                        if operator == 'fdtd.yee_electric_field_update_3d':
+                            shape, dtype = (size, 1, 1), 'float32'
+                        else:
+                            shape, dtype = (size, 3), 'complex64'
                         check(candidate, make_case(operator, shape, dtype, size), backend)

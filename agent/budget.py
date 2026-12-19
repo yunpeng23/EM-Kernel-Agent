@@ -9,9 +9,11 @@ class Ledger:
         self.path = project / 'optimization-state.json'
         self.task_path = project / 'optimization-task.md'
         self.task_hash = digest(self.task_path.read_text())
-        self.identity = digest([task, pin, self.task_hash])
+        self.task = task.copy()
+        self.pin = pin
+        self.identity = digest([task, pin])
         self.data = json.loads(self.path.read_text()) if self.path.exists() else None
-        if self.data and self.data['identity'] != self.identity:
+        if self.data and self.data['identity'] not in (self.identity, digest([task, pin, self.task_hash])):
             raise ValueError('task or release changed, review and archive the previous state')
 
     def save(self):
@@ -26,13 +28,51 @@ class Ledger:
             raise ValueError('state exists or invalid budget')
         self.data = dict(identity=self.identity, started=time.time(), seconds=seconds,
                          rounds=rounds, candidates=candidates, diagnostics=diagnostics,
-                         history=[], status='active')
+                         history=[], status='active', release=self.pin, task=self.task,
+                         confirmed_text=self.task_path.read_text(), changes=[])
+        self.save()
+
+    def elapsed(self):
+        end = self.data.get('closed_at', self.data.get('paused_at'))
+        if end is None:
+            end = time.time()
+        return max(0, end - self.data['started'] - self.data.get('paused_seconds', 0))
+
+    def change(self, mode, **limits):
+        data = self.data
+        if data and json.loads(self.path.read_text()) != data:
+            raise ValueError('campaign changed, reload state')
+        if not data or data['status'] == 'closed' or any(
+                row['status'] == 'running' for row in data['history']):
+            raise ValueError('expected an open campaign without running reservations')
+        now = time.time()
+        if mode == 'pause' and data['status'] == 'active':
+            self.remaining()
+            data.update(status='paused', paused_at=now)
+        elif mode == 'resume' and data['status'] == 'paused':
+            data['paused_seconds'] = data.get('paused_seconds', 0) + now - data.pop('paused_at')
+            data['status'] = 'active'
+        elif mode == 'extend' and limits:
+            allowed = {'rounds', 'seconds', 'candidates', 'diagnostics'}
+            if any(k not in allowed or type(v) is not int or v < data[k]
+                   for k, v in limits.items()):
+                raise ValueError('provide increased absolute limits')
+            if limits.get('seconds', data['seconds']) <= self.elapsed():
+                raise ValueError('new time limit already consumed')
+            data.update(limits)
+            if data['status'] == 'wall_budget_exhausted':
+                data['status'] = 'active'
+        elif mode == 'close':
+            data.update(status='closed', closed_at=data.get('paused_at', now))
+        else:
+            raise ValueError('invalid campaign transition')
+        data.setdefault('changes', []).append(dict(action=mode, at=now, limits=limits))
         self.save()
 
     def remaining(self):
         if not self.data or self.data['status'] != 'active':
             raise ValueError('start a confirmed campaign first')
-        left = self.data['started'] + self.data['seconds'] - time.time()
+        left = self.data['seconds'] - self.elapsed()
         if left <= 0:
             self.data.update(status='wall_budget_exhausted')
             self.save()
@@ -44,16 +84,21 @@ class Ledger:
             return None
         history = self.data['history']
         tests = [row for row in history if row['action'] != 'diagnose']
-        remaining = dict(seconds=max(0, self.data['started'] + self.data['seconds'] - time.time()),
-                         candidates=self.data['candidates'] - len({row['key'] for row in tests}),
+        remaining = dict(seconds=max(0, self.data['seconds'] - self.elapsed()),
+                         candidates=self.data['candidates'] - len({row['key'].split('/parent/', 1)[0] for row in tests}),
                          rounds=self.data['rounds'] - len(tests),
                          diagnostics=self.data['diagnostics'] - (len(history) - len(tests)))
-        return dict(self.data, remaining=remaining)
+        counts = {action: sum(r['action'] == action for r in history)
+                  for action in ('screen', 'parent', 'retest', 'diagnose')}
+        return dict(self.data, remaining=remaining, counts=counts)
 
     def reserve(self, action, key, identity):
         current = json.loads(self.path.read_text()) if self.path.exists() else None
         if current != self.data or digest(self.task_path.read_text()) != self.task_hash:
             raise ValueError("campaign changed, reload state")
+        header = self.task_path.read_text().split('## 1.', 1)[0]
+        if '已确认' not in header or '等待确认' in header or '待重新确认' in header:
+            raise ValueError('confirmed task required')
         left = self.remaining()
         history = self.data['history']
         if any(row['status'] == 'running' for row in history):
@@ -70,8 +115,11 @@ class Ledger:
                 if (len(previous) != 1 or previous[0]['status'] != 'initial_pass'
                         or previous[0]['identity'] != identity):
                     raise ValueError('retest requires a matching initial pass')
-            elif previous or len({r['key'] for r in tests}) >= self.data['candidates']:
-                raise ValueError('duplicate or candidate budget exhausted')
+            else:
+                used = {row['key'].split('/parent/', 1)[0] for row in tests}
+                new = key.split('/parent/', 1)[0] not in used
+                if previous or (new and len(used) >= self.data['candidates']):
+                    raise ValueError('duplicate or candidate budget exhausted')
         history.append(dict(action=action, key=key, identity=identity,
                             started=time.time(), status='running'))
         self.save()

@@ -1,0 +1,265 @@
+{
+  "identity": "5f8c269da0ebb32bf97ec9eec5e8fc29b6696620f2f589c5a472d589380b19f5",
+  "started": 1797695016.62525,
+  "seconds": 1529,
+  "rounds": 32,
+  "candidates": 15,
+  "diagnostics": 6,
+  "history": [
+    {
+      "action": "screen",
+      "key": "01/cuda_xyz",
+      "identity": "fdcfc76aa40f3faab69918a46dda85f9c07e01ffa5b55a79e697e1dc45fbe7bc",
+      "started": 1797695043.343317,
+      "status": "no_confirmed_gain",
+      "run": "run-10",
+      "ended": 1797695056.626007
+    },
+    {
+      "action": "screen",
+      "key": "06/cuda_mask",
+      "identity": "eaaf4a493eab11a8fe926055df0e269fc17836eb98697d2eab346798e4c704e4",
+      "started": 1797695070.686594,
+      "status": "no_confirmed_gain",
+      "run": "run-11",
+      "ended": 1797695083.2312462
+    },
+    {
+      "action": "screen",
+      "key": "02/cuda_cell",
+      "identity": "37df993eb3a632b86cdb462eae5be3a4b63d8156b0c26a83583e724d00f34e9a",
+      "started": 1797695083.916669,
+      "status": "no_confirmed_gain",
+      "run": "run-12",
+      "ended": 1797695095.739243
+    },
+    {
+      "action": "screen",
+      "key": "10/cuda_interleave",
+      "identity": "a0dec413b0a6598f72aab65677d264074d21304e41f105f972ec752321a6d5ea",
+      "started": 1797695096.4564242,
+      "status": "no_confirmed_gain",
+      "run": "run-13",
+      "ended": 1797695108.7804291
+    },
+    {
+      "action": "screen",
+      "key": "04/cuda_u32",
+      "identity": "384f9ae7cc611de20a095ac9b38827661180d102bccaf04fe43e9a560d3772a2",
+      "started": 1797695109.5180478,
+      "status": "no_confirmed_gain",
+      "run": "run-14",
+      "ended": 1797695121.4166703
+    },
+    {
+      "action": "screen",
+      "key": "03/cuda_march",
+      "identity": "5a3339ee1508bf02f7ba922b393751385b77e95af3f67375ea82d134107d9f09",
+      "started": 1797695122.1232443,
+      "status": "no_confirmed_gain",
+      "run": "run-15",
+      "ended": 1797695133.4815183
+    },
+    {
+      "action": "parent",
+      "key": "03/cuda_march/parent/02/cuda_cell",
+      "identity": "c155b9252d2e15dd5506bcbaaf486a6d9803829a1fcdf3769b08b82fa9ae6824",
+      "started": 1797695134.132063,
+      "status": "parent_comparison",
+      "run": "run-16",
+      "ended": 1797695145.8602483
+    },
+    {
+      "action": "screen",
+      "key": "13/cuda_xbound",
+      "identity": "aae7f753bb6deea6f5fab3455ce1ad9c44fddfac11b5dd688522a3dade45212a",
+      "started": 1797695146.6054888,
+      "status": "no_confirmed_gain",
+      "run": "run-17",
+      "ended": 1797695158.82769
+    },
+    {
+      "action": "screen",
+      "key": "05/cuda_sub",
+      "identity": "eefcc9286f9c6ee62b1c06e60e709aa1cff96ad65504389890d2fdc3bd4742a6",
+      "started": 1797695159.7165964,
+      "status": "no_confirmed_gain",
+      "run": "run-18",
+      "ended": 1797695171.585572
+    },
+    {
+      "action": "screen",
+      "key": "07/cuda_restrict",
+      "identity": "9728d81d6c36a9f0539328f20877b3eed9197ebf4983fbef32b773747fbd76b4",
+      "started": 1797695172.2271311,
+      "status": "no_confirmed_gain",
+      "run": "run-19",
+      "ended": 1797695183.7688732
+    },
+    {
+      "action": "screen",
+      "key": "08/cuda_ldg",
+      "identity": "bf631c63c43717a8f0fcfd97c2dc627e00f95e897f64f88e5969c377eb1fc6fc",
+      "started": 1797695184.4263756,
+      "status": "no_confirmed_gain",
+      "run": "run-20",
+      "ended": 1797695196.4664047
+    },
+    {
+      "action": "screen",
+      "key": "09/cuda_stream",
+      "identity": "2f3bf34439f45a3685f95755e59c05c7c9bc3aa38a1068bc0e25ca7525b97f84",
+      "started": 1797695197.1960912,
+      "status": "no_confirmed_gain",
+      "run": "run-21",
+      "ended": 1797695209.2542455
+    },
+    {
+      "action": "screen",
+      "key": "11/cuda_coarse",
+      "identity": "025407c598feef3e1133523ee48b28add8e0a543a417d1c81675bf24ab6237db",
+      "started": 1797695209.98117,
+      "status": "no_confirmed_gain",
+      "run": "run-22",
+      "ended": 1797695221.3848999
+    },
+    {
+      "action": "screen",
+      "key": "12/cuda_row",
+      "identity": "abbde4bbe642df02466fc353c97b78ba88070b7a67dfabf16b7fbad9547bff16",
+      "started": 1797695222.0701423,
+      "status": "no_confirmed_gain",
+      "run": "run-23",
+      "ended": 1797695234.5061274
+    },
+    {
+      "action": "screen",
+      "key": "14/cuda_recip",
+      "identity": "27f18cfb573348f8c956fa778ccb0909db587935994c37b77824dee923ace1ad",
+      "started": 1797695235.1828744,
+      "status": "no_confirmed_gain",
+      "run": "run-24",
+      "ended": 1797695246.9730425
+    },
+    {
+      "action": "screen",
+      "key": "15/cuda_shuffle",
+      "identity": "51f034bca395e8a54e08934410957b76f8ad6776a37bbb0417801c1226c0d029",
+      "started": 1797695265.61248,
+      "status": "no_confirmed_gain",
+      "run": "run-25",
+      "ended": 1797695277.2833984
+    },
+    {
+      "action": "diagnose",
+      "key": "cupti",
+      "identity": "47f15187f58292632d452818ce24080dcc274aec0cc66ebade354d3cacf39ecd",
+      "started": 1797695283.2005916,
+      "status": "completed",
+      "run": "run-26",
+      "ended": 1797695284.3613896
+    },
+    {
+      "action": "diagnose",
+      "key": "cupti",
+      "identity": "f32010ce98149c609b50c51b58c5b6921b907b11db2ffb5828333003de65b71c",
+      "started": 1797695284.6413693,
+      "status": "completed",
+      "run": "run-27",
+      "ended": 1797695285.9426136
+    },
+    {
+      "action": "diagnose",
+      "key": "cupti",
+      "identity": "47f15187f58292632d452818ce24080dcc274aec0cc66ebade354d3cacf39ecd",
+      "started": 1797695286.2235303,
+      "status": "completed",
+      "run": "run-28",
+      "ended": 1797695287.8179874
+    },
+    {
+      "action": "diagnose",
+      "key": "cupti",
+      "identity": "f32010ce98149c609b50c51b58c5b6921b907b11db2ffb5828333003de65b71c",
+      "started": 1797695288.1118531,
+      "status": "completed",
+      "run": "run-29",
+      "ended": 1797695289.6970487
+    },
+    {
+      "action": "diagnose",
+      "key": "cupti",
+      "identity": "47f15187f58292632d452818ce24080dcc274aec0cc66ebade354d3cacf39ecd",
+      "started": 1797695289.9742746,
+      "status": "completed",
+      "run": "run-30",
+      "ended": 1797695296.8126247
+    },
+    {
+      "action": "diagnose",
+      "key": "cupti",
+      "identity": "f32010ce98149c609b50c51b58c5b6921b907b11db2ffb5828333003de65b71c",
+      "started": 1797695297.1028004,
+      "status": "completed",
+      "run": "run-31",
+      "ended": 1797695302.6819077
+    }
+  ],
+  "status": "closed",
+  "task": {
+    "operator": "fdtd.yee_electric_field_update_3d",
+    "backend": "cuda",
+    "name": "yee_electric_field_update_3d",
+    "seed": 20261219,
+    "dtype": "float32",
+    "cases": [
+      [
+        64,
+        64,
+        64
+      ],
+      [
+        128,
+        128,
+        128
+      ],
+      [
+        256,
+        256,
+        256
+      ]
+    ],
+    "measurement": {
+      "warmup": 5,
+      "repeats": 9,
+      "batch": 10
+    },
+    "budget": {
+      "max_seconds": 180,
+      "max_candidates": 15
+    },
+    "device": 0,
+    "acceptance": {
+      "min_speedup": 1.05,
+      "max_regression": 0.05
+    },
+    "baseline": "cuda_b256"
+  },
+  "release": {
+    "operator": "fdtd.yee_electric_field_update_3d",
+    "commit": "b7969c3e81b6e99097c6f7e39e8668603996d76f",
+    "inventory_sha256": "298054dc8313b24b5a0f78bbef30532af98f7a472e01ac495f8aeb3cd16a7ecc",
+    "implementations": {
+      "cuda": "cuda_b256",
+      "numpy": "numpy_roll"
+    },
+    "extra_cases": [
+      [
+        17,
+        19,
+        23
+      ]
+    ]
+  },
+  "confirmed_text": "# 三维 Yee 电场单步更新优化任务书\n\n## 0. 任务信息与确认状态\n\nv3 · 2026-12-19 · **已确认** · standalone · projects/fdtd/yee_electric_field_update_3d。用户已指定以人工采纳的首版启动优化。以下实验与验收建议已获批准。仅本算子，单控制端。\n\n## 1. 优化目标与范围\n\n优先改善 RTX 4060 Ti 上实际 CUDA 调用时间。建议沿用开发 float32 三档 64³、128³、256³，seed 依次 20261219、20261220、20261221。[生成器](baseline/source/workloads.py)独立均匀采样 E、H 在 [-1,1)，绝对介电常数在 [1,4)，电导率在 [0,0.5)。空间步长 (0.7,1.1,0.9) m，时间步 0.04 s。仅测合成单步。\n\n## 2. 已验证版本与基线\n\n[发布清单](baseline/release.json)固定 EM-Kernel-Lib main 提交 b7969c3e81b6e99097c6f7e39e8668603996d76f，清单摘要 298054dc8313b24b5a0f78bbef30532af98f7a472e01ac495f8aeb3cd16a7ecc。首批直接父版本与冻结基准均为 cuda_b256。独立 [CPU reference](baseline/source/test/fdtd/test_yee_electric_field_update_3d.py) 与 numpy_roll 分开。候选 ID 待分析后确定。发布核验见[基准记录](baseline/README.md)。\n\n## 3. 固定数学与接口契约\n\n遵守[开发契约](development-task.md)及[公式](reports/develop/development-01.md)。三轴周期向后旋度，H 取半步，边上电导项时间居中，SI 单位。保持 fdtd.yee_electric_field_update_3d 签名，四组同设备同 dtype 的 C 连续 (3,nx,ny,nz) 实数组，独立输出，输入只读，当前 stream 异步执行。保留 float32/64、参数拒绝及显式后端语义。禁止隐式同步、CPU 回退、缓存上次结果、改变边界或降低精度。\n\n## 4. 已有实现与性能证据\n\n[开发样本](runs/run-01/result.json)三档 event 中位数分别为 52.211、573.242、5197.721 µs。[开发报告第 6 节](reports/develop/development-01.md)记录独立 CUPTI 与 host 数据，设备未独占，不能替代配对。实际 DRAM 流量未知。\n\n| 资料 | 版本 | 可借鉴点 | 限制 |\n| --- | --- | --- | --- |\n| [CUDA 核](baseline/source/src/fdtd/yee_electric_field_update_3d.cu) | b7969c3 | 每线程一条边，256 线程一块 | 尚未归因 |\n| [开发调研](development-task.md)中的 gprMax | 93d2c2b | 分量更新与访存组织 | 只读借鉴，材料及边界需另核 |\n| [知识库](../../../knowledge/index.md) | 当前工作区 | 访存、索引、复用与反证 | FDFD 结论不跨算子继承 |\n\n## 5. 目标硬件与软件环境\n\n沿用 WSL Ubuntu 22.04、~/envs/em-kernel/bin/python、NumPy 2.2.6、CuPy 13.6、CUDA 12.6。逻辑 GPU 0，RTX 4060 Ti，BDF 0000:01:00.0。启动时核对 UUID、映射、占用、当前 stream、工具链及实际导入路径，直接加载冻结副本。NCU 2024.3.2 开发时计数器权限不足，不改变系统权限。\n\n## 6. 优化方向与修改范围\n\n建议只在 experiments/experiment-optimize-XX 修改 Yee 专属 CUDA、头文件、启动绑定及注册，可增加测试。先检查索引开销、分量间 H 复用及负载差异，均为假设。每轮一个机制，禁改受信参考、公共计时、正式库与冻结基准。组合需另列父版本、补丁顺序并重新验证。\n\n## 7. 正确性与性能验证方案\n\n确认后按[运行说明](../../../docs/RUNNING.md)创建并核对 optimization-task.json，核验基准，再写 analysis/optimization-analysis-01.md，随后排序候选。当前只注册一个 CUDA 实现，不能直接借用 FDFD 配置。\n\n执行开发固定集、常量场、周期模态、点值、退化轴、17×19×23、非法输入、stream 和全部实际规格。逐元素对照独立参考，要求有限，rtol 与 atol 对 float32 均为 3e-5，对 float64 均为 2e-12。基准失败先排查，候选失败不计收益。\n\n按[测量规范](../../../docs/KERNEL_MEASUREMENT.md)同输入驻留 GPU，含输出分配，预热 5 次，随机配对 9 组，每组 10 次，event 主指标与同步 host 分录。独立 CUPTI 采核时间，NCU 另测实际 DRAM GB/s、FLOP/B、GFLOP/s、算力、带宽和 SM 利用率。权限不足注明缺项，逻辑量独立列示。\n\n## 8. 收益与退化验收条件\n\n建议三档 event 等权几何平均加速比 ≥1.05，95% bootstrap 区间下界 >1.00，任一规格 event 耗时退化 ≤5%。同步 host 异常须解释。相同源码、设备和输入独立复测仍达标才进入推荐评审。噪声过大列证据不足。无可信收益保留基准。\n\ncandidates/candidate-XX/ 保存 README.md、change.patch、experiment-XX.md 和实际评审。runs/ 保存源码身份、参数、环境、验证、原始配对样本及噪声。reports/optimize/ 汇总每项改动和结果。原始数据本机保留，采纳及发布另行授权。\n\n## 9. 预算与停止条件\n\n建议整轮 30 分钟含分析、实现、验证和复测，单次上限 180 秒且不超过余额。最多 32 次配对调用（含父版对照和复测）、15 个候选，NCU 权限失败后不重复尝试。无额外费用。按 campaign 累计，启动前和采样间检查余额，不抢占在途调用。\n\n各档分别以 39 FLOP/格点及 96 逻辑字节估算工作量，另核实际必要流量和指令下界。建议两次独立实测均达到可信理论或同设备同访问模式可持续上限的 90%，且计数器或受控反证支持、没有可消除的主导开销，才停止对应范围。逻辑带宽不能证明饱和。其余规格继续。达标复测通过、预算不足、方向耗尽、环境阻塞或人工停止时汇总实际原因。\n\n## 10. 风险、假设与待确认项\n\n小档可能受调用开销影响，大档可能受流量或索引限制，须分窗口验证。缺计数器时只报告证据支持的结论。已确认三档与范围、配对与收益门槛、预算与停止条件。变更须复审。\n\n## 11. 人工审查与确认记录\n\n| 版本 / 日期 | 审查意见 | 确认范围 | 状态 |\n| --- | --- | --- | --- |\n| v1 / 2026-12-19 | 用户已审核开发版本，要求合入、发布并以其启动优化 | 20:09 +08:00 用户确认 v1，授权分析，参考附件《3D FDTD 核函数》 | 已确认 |\n\n| v2 / 2026-12-19 | 用户要求新增十个候选并直接优化 | 据本次指令扩大到 15 个候选，原壁钟预算已过期，本次沿用 20 分钟限额重新建账，最多 32 次配对，6 次独立诊断，其他契约及验收不变 | 已确认（本次执行授权） |\n| v3 / 2026-12-19 | 用户将时间提升到 30 分钟 | 30 分钟含本次准备开销，其他约束沿用 v2 | 已确认 |\n"
+}

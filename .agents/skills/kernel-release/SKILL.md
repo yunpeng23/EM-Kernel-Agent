@@ -18,3 +18,5 @@ description: 单 agent 电磁算子工作流的 kernel-release 阶段。
 同一任务保持基准冻结，候选可作为后续方案的直接父版本。优化版本经人工采纳、授权发布并核对提交后，更新 `baseline/README.md` 与 `baseline/source/`，保留旧提交和报告索引。新基准另起分析编号，同一基准持续更新原分析。
 
 发布后按 docs/DEVELOPMENT.md 的发布清单规范保存 baseline/release.json，调用 agent.baseline.verify 核对发布提交和快照后再交接优化。
+
+发布前关闭台账，保存原发布清单、源码与历史引用。发布后核对新清单和旧状态查询。下一轮确认后使用 campaign prepare 归档并切换执行配置。

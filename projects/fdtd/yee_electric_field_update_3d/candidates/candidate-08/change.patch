@@ -1,0 +1,80 @@
+diff --git a/ops/fdtd/yee_electric_field_update_3d.py b/ops/fdtd/yee_electric_field_update_3d.py
+index 353b034..6514456 100644
+--- a/ops/fdtd/yee_electric_field_update_3d.py
++++ b/ops/fdtd/yee_electric_field_update_3d.py
+@@ -10,9 +10,9 @@ NAME = 'yee_electric_field_update_3d'
+ 
+ 
+ @lru_cache(maxsize=2)
+-def _kernel(precision):
++def _kernel(precision, suffix=''):
+     import cupy as cp
+-    source = (ROOT / 'src' / 'fdtd' / (NAME + '.cu')).read_text()
++    source = (ROOT / 'src' / 'fdtd' / (NAME + suffix + '.cu')).read_text()
+     return cp.RawKernel(source, NAME, options=('--std=c++17', '-I' + str(ROOT / 'include'),
+                                                '-DREAL_TYPE=' + precision))
+ 
+@@ -88,6 +88,11 @@ def yee_electric_field_update_3d(e, h, epsilon, sigma, spacing, dt, *,
+         raise ValueError('grid exceeds CUDA x limit')
+     out = xp.empty_like(e)
+     dimensions = tuple(np.int64(n) for n in e.shape[1:])
++    if implementation == 'cuda_ldg' and True:
++        nx, ny, nz = e.shape[1:]
++        variant = _kernel('float' if scalar is np.float32 else 'double', '_ldg')
++        variant((grid,), (threads,), (e, h, epsilon, sigma, out, *dimensions, *steps, dt))
++        return out
+     kernel = _kernel('float' if scalar is np.float32 else 'double')
+     kernel((grid,), (threads,), (e, h, epsilon, sigma, out, *dimensions, *steps, dt))
+     return out
+diff --git a/registry/fdtd/yee_electric_field_update_3d.py b/registry/fdtd/yee_electric_field_update_3d.py
+index 0f54b58..12c0bde 100644
+--- a/registry/fdtd/yee_electric_field_update_3d.py
++++ b/registry/fdtd/yee_electric_field_update_3d.py
+@@ -3,10 +3,10 @@ from types import MappingProxyType
+ from ...ops.fdtd import yee_electric_field_update_3d as call
+ 
+ defaults = {'numpy': 'numpy_roll', 'cuda': 'cuda_b256'}
+-blocks = {'cuda_b256': 256}
++blocks = {'cuda_b256': 256, 'cuda_ldg': 256}
+ _OPTIONS = {
+     'numpy': MappingProxyType({'numpy_roll': 'Periodic finite differences with NumPy'}),
+-    'cuda': MappingProxyType({'cuda_b256': 'One thread per electric edge, 256 threads per block'}),
++    'cuda': MappingProxyType({'cuda_ldg': 'ldg', 'cuda_b256': 'One thread per electric edge, 256 threads per block'}),
+ }
+ 
+ 
+diff --git a/src/fdtd/yee_electric_field_update_3d_ldg.cu b/src/fdtd/yee_electric_field_update_3d_ldg.cu
+new file mode 100644
+index 0000000..4e8796a
+--- /dev/null
++++ b/src/fdtd/yee_electric_field_update_3d_ldg.cu
+@@ -0,0 +1,29 @@
++#include "fdtd/yee_electric_field_update_3d.cuh"
++
++using Real = REAL_TYPE;
++using Index = long long;
++
++extern "C" __global__ void yee_electric_field_update_3d(
++    const Real* e, const Real* h, const Real* epsilon, const Real* sigma,
++    Real* next, Index nx, Index ny, Index nz, Real dx, Real dy, Real dz, Real dt) {
++    const Index edge = Index(blockIdx.x) * blockDim.x + threadIdx.x;
++    const Index count = nx * ny * nz;
++    if (edge >= 3 * count) return;
++
++    const Index q = edge % count;
++    const Real *hx = h, *hy = h + count, *hz = h + 2 * count;
++    Real curl;
++    if (edge < count) {
++        curl = (__ldg(hz + (q)) - __ldg(hz + (previous_edge(q, nz, ny)))) / dy
++             - (__ldg(hy + (q)) - __ldg(hy + (previous_edge(q, 1, nz)))) / dz;
++    } else if (edge < 2 * count) {
++        curl = (__ldg(hx + (q)) - __ldg(hx + (previous_edge(q, 1, nz)))) / dz
++             - (__ldg(hz + (q)) - __ldg(hz + (previous_edge(q, ny * nz, nx)))) / dx;
++    } else {
++        curl = (__ldg(hy + (q)) - __ldg(hy + (previous_edge(q, ny * nz, nx)))) / dx
++             - (__ldg(hx + (q)) - __ldg(hx + (previous_edge(q, nz, ny)))) / dy;
++    }
++    const Real loss = sigma[edge] * dt * Real(0.5);
++    const Real eps = epsilon[edge];
++    next[edge] = ((eps - loss) * e[edge] + dt * curl) / (eps + loss);
++}
