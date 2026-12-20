@@ -39,3 +39,7 @@ description: 单 agent 电磁算子工作流的 kernel-analysis 阶段。
 确认后完成分析即进入候选验证，除非用户要求只分析。
 
 简短请求按 workspace/templates/ 对应阶段提示词处理。起草时读取 workspace/defaults/ 对应 JSON，按 docs/WORKFLOW.md「任务参数」补全第 0 节确认表，集中列出未决问题。确认后按 docs/RUNNING.md 核对实际执行参数，遵守候选数量、组合与追加开关以及累计预算。已有确认值不随默认配置变化。
+
+## 交付约束
+
+按 [docs/DELIVERY.md](../../../docs/DELIVERY.md) 执行。切换模型先 documents status，恢复模板、证据和预算。核对当前分析模板的各章及性能表，明确计数器缺失原因，记录反证与候选优先级。手工 GPU 检查用 gpu-check。

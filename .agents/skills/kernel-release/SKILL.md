@@ -20,3 +20,7 @@ description: 单 agent 电磁算子工作流的 kernel-release 阶段。
 发布后按 docs/DEVELOPMENT.md 的发布清单规范保存 baseline/release.json，调用 agent.baseline.verify 核对发布提交和快照后再交接优化。
 
 发布前关闭台账，保存原发布清单、源码与历史引用。发布后核对新清单和旧状态查询。下一轮确认后使用 campaign prepare 归档并切换执行配置。
+
+## 交付约束
+
+按 [docs/DELIVERY.md](../../../docs/DELIVERY.md) 执行。切换模型先 documents status，恢复模板、证据和预算。新轮发布前核对完成态审计、实际评审和人工授权。blocked 与 retain 不得作为可发布实现。发布后归档旧快照。手工 GPU 检查用 gpu-check。

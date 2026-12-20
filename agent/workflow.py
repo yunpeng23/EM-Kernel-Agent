@@ -8,6 +8,7 @@ import sys
 import time
 import numpy as np
 from agent.backends import Backend
+from agent.device_lock import gpu_lock
 from agent.measurement import BudgetExpired, deadline_check, paired, summarize, timed
 from emkernels.registry.candidates import OPERATORS, candidates, canonical, project_path
 import emkernels
@@ -97,6 +98,11 @@ def start_run(project, spec, backend, kind, experiment=None):
 def benchmark(spec, implementation, root):
     """Time one implementation without ranking alternatives."""
     validate_task(spec, development=True)
+    with gpu_lock(spec['backend'], spec.get('device', 0)):
+        return _benchmark(spec, implementation, root)
+
+
+def _benchmark(spec, implementation, root):
     backend = Backend(spec['backend'], spec.get('device', 0))
     backend.operator = spec['operator']
     options = {c.name: c for c in candidates(backend.operator, backend)}
@@ -172,7 +178,7 @@ def task_project(root, spec):
 def optimize(spec, root=None, *, experiment=None, ledger=None, action='screen', key=None):
     validate_task(spec)
     project = task_project(Path.cwd() if root is None else root, spec)
-    with project_lock(project):
+    with project_lock(project), gpu_lock(spec["backend"], spec.get("device", 0)):
         if experiment and experiment.project != project:
             raise ValueError('task project mismatch')
         if spec['backend'] == 'cuda' and not ledger and action != 'replay':
@@ -193,7 +199,11 @@ def optimize(spec, root=None, *, experiment=None, ledger=None, action='screen', 
             env = Backend(spec['backend'], spec.get('device', 0)).environment()
             fields = ('backend', 'logical_device', 'gpu_name', 'pci_bus_id', 'driver', 'runtime', 'cupy', 'numpy')
             device = {k: env.get(k) for k in fields}
-            left = ledger.reserve(action, key, digest([experiment.identity, inventory(ROOT / 'agent'), device]))
+            source = digest(experiment.manifests.get('experiment', experiment.manifests['baseline']))
+            parent = digest(experiment.manifests.get('parent', experiment.manifests['baseline']))
+            identity = digest([experiment.identity, inventory(ROOT / 'agent'), device,
+                               inventory(Path(emkernels.__file__).resolve().parent)])
+            left = ledger.reserve(action, key, identity, source=source, parent=parent)
             limit = time.monotonic() + left
         else:
             limit = float('inf')
@@ -246,6 +256,11 @@ def _execute(spec, project, experiment, action, limit):
     try:
         deadline_check(deadline)
         result['baseline_validation'] = checks.validate(baseline, spec['operator'], backend)
+        if experiment and backend.name == 'cuda':
+            from emkernels.test.validation import validate_routes
+            result['baseline_routes'] = validate_routes(
+                experiment.parent_registry or experiment.trusted.registry,
+                spec['operator'], backend, baseline.name)
         result['baseline_workload_validation'] = []
         if experiment and not experiment.unchanged():
             raise ValueError('experiment changed during load')
@@ -269,6 +284,8 @@ def _execute(spec, project, experiment, action, limit):
             result['trials'].append(trial)
             try:
                 trial['validation'] = checks.validate(candidate, spec['operator'], backend)
+                if experiment and backend.name == 'cuda':
+                    trial['routes'] = validate_routes(experiment.registry, spec['operator'], backend, candidate.name)
                 trial['workload_validation'] = []
                 trial['measurements'] = []
                 for case, expected in extras + workloads:
@@ -325,12 +342,18 @@ def _execute(spec, project, experiment, action, limit):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == 'gpu-check':
+        from agent.device_lock import main as manual
+        return manual(argv[1:])
+    if argv and argv[0] == 'documents':
+        from agent.documents import main as documents
+        return documents(argv[1:])
     if argv and argv[0] in ('experiment', 'diagnose', 'campaign', 'evidence'):
         from agent.controller import main as control
         return control(argv)
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
-    for entry in ('campaign', 'experiment', 'diagnose', 'evidence'):
+    for entry in ('documents', 'gpu-check', 'campaign', 'experiment', 'diagnose', 'evidence'):
         sub.add_parser(entry, help='see ' + entry + ' --help')
     preview = sub.add_parser('defaults', help='preview new task defaults without starting a run')
     preview.add_argument('stage', choices=('development', 'optimization'))
@@ -365,18 +388,20 @@ def main(argv=None):
         elif args.command == 'list':
             print(json.dumps(dict(operators=OPERATORS, backends=['numpy', 'cuda']), indent=2))
         elif args.command == 'doctor':
-            print(json.dumps(Backend(args.backend, args.device).environment(), indent=2))
+            with gpu_lock(args.backend, args.device):
+                print(json.dumps(Backend(args.backend, args.device).environment(), indent=2))
         elif args.command == 'validate':
-            backend = Backend(args.backend, args.device)
-            values = []
-            for candidate in candidates(args.operator, backend):
-                try:
-                    values.append(dict(candidate=candidate.name, passed=True,
-                                       checks=validate(candidate, args.operator, backend)))
-                except Exception as exc:
-                    values.append(dict(candidate=candidate.name, passed=False, error=str(exc)))
-            print(json.dumps(values, indent=2))
-            return 0 if all(item['passed'] for item in values) else 1
+            with gpu_lock(args.backend, args.device):
+                backend = Backend(args.backend, args.device)
+                values = []
+                for candidate in candidates(args.operator, backend):
+                    try:
+                        values.append(dict(candidate=candidate.name, passed=True,
+                                           checks=validate(candidate, args.operator, backend)))
+                    except Exception as exc:
+                        values.append(dict(candidate=candidate.name, passed=False, error=str(exc)))
+                print(json.dumps(values, indent=2))
+                return 0 if all(item['passed'] for item in values) else 1
         else:
             spec = load_task(args.task)
             if args.backend:

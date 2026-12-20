@@ -1,0 +1,16 @@
+{
+  "operator": "fdtd.yee_magnetic_field_update_3d",
+  "commit": "cc997dda29a9717a84fbccda251ad17b8b68f762",
+  "inventory_sha256": "9fc0dab01e030bf78c880eb008418ffb0ed580db147e936f90f8b911e2bbe4e1",
+  "implementations": {
+    "cuda": "cuda_fused",
+    "numpy": "numpy_roll"
+  },
+  "extra_cases": [
+    [
+      17,
+      19,
+      23
+    ]
+  ]
+}

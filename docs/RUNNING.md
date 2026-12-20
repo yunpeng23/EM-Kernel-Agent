@@ -106,3 +106,7 @@ python -m agent defaults optimization
 - initial_candidates 仅决定首批计划。根据组合、追加、独立复测和父版对照计划，在确认表提出整轮 --candidates、--rounds、--diagnostics 上限。关闭追加时不超出确认清单，关闭组合时只探索单机制。不得将首批数量直接当作整轮或单次执行上限。
 - 优化执行 JSON 使用 acceptance.min_speedup = 1 + min_improvement 和 acceptance.max_regression = max_case_regression。默认 1.05× 指基准时间除以候选时间，单规格候选时间最多为基准的 1.03 倍。CUDA 使用整算子 Event 配对计时，保留置信区间与独立复测要求。
 - NCU 自动模式在可用时独立采集，缺权限注明未测。必须模式不可用时报告阻塞，关闭时跳过 NCU。指定提交必须与本轮冻结发布身份一致，切换前先解决差异。
+
+## 交接与证据校验
+
+活动台账等待人工时使用 campaign wait --reason，收到回复后核对额度再 resume。手工 CUDA 检查通过 gpu-check 和正式命令共用设备锁。执行步骤见[交付指南](DELIVERY.md)。

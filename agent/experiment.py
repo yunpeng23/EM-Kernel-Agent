@@ -33,6 +33,8 @@ class Experiment:
             parent_package = self.add('parent', parent[0])
             self.baseline = implementation(parent_package, operator, backend, parent[1])
         package = self.add('experiment', code) if code else self.trusted
+        self.registry = package.registry
+        self.parent_registry = parent_package.registry if parent else None
         keys = [] if diagnostic else task['candidates']
         self.options = [implementation(package, operator, backend, key) for key in keys]
         if not diagnostic and (not self.options or self.baseline.name in keys):

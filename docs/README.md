@@ -1,5 +1,7 @@
 # 文档导航
 
+[项目技术报告](TECHNICAL_REPORT.md) · [从模板到可审核的交付](DELIVERY.md)
+
 文档按开发、任务、实验、分析、测量和报告等职责组织。主流程图见 [WORKFLOW.md](WORKFLOW.md)，根目录介绍见[项目 README](../README.md)。
 
 | 文档 | 解决的问题 |

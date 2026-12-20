@@ -8,6 +8,7 @@ import zipfile
 
 from agent.baseline import verify
 from agent.budget import Ledger
+from agent.device_lock import gpu_lock
 from agent.evidence import transfer
 from agent.experiment import Experiment
 from agent.workflow import load_task, optimize, project_lock, task_project, validate_task
@@ -21,7 +22,8 @@ def main(argv):
         parser.add_argument('mode', choices=['export', 'restore'])
         parser.add_argument('archive', type=Path)
     elif command == 'campaign':
-        parser.add_argument('mode', choices=['begin', 'status', 'recover', 'close', 'pause', 'resume', 'extend', 'prepare'])
+        parser.add_argument('mode', choices=['begin', 'status', 'recover', 'close', 'pause', 'resume', 'extend', 'prepare', 'wait'])
+        parser.add_argument('--reason')
         for field in ('seconds', 'rounds', 'candidates', 'diagnostics'):
             parser.add_argument('--' + field, type=int)
     else:
@@ -86,6 +88,10 @@ def main(argv):
                     if None in (args.seconds, args.rounds, args.candidates, args.diagnostics):
                         parser.error('provide all four confirmed limits')
                     ledger.begin(args.seconds, args.rounds, args.candidates, args.diagnostics)
+                elif args.mode == 'wait':
+                    if not args.reason or not args.reason.strip():
+                        parser.error('wait requires --reason')
+                    ledger.change('pause', reason=args.reason)
                 elif args.mode in ('close', 'pause', 'resume'):
                     ledger.change(args.mode)
                 elif args.mode == 'extend':
@@ -104,7 +110,7 @@ def main(argv):
         key = (args.experiment or 'release') + '/' + args.implementation
         if command == 'diagnose':
             from agent.profiler import diagnose
-            with project_lock(project):
+            with project_lock(project), gpu_lock("cuda", task.get("device", 0)):
                 path, result = diagnose(project, task, args, ledger)
         else:
             if args.retest and (args.replay or args.parent):

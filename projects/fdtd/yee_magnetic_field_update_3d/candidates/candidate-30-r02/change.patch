@@ -1,0 +1,33 @@
+diff --git a/ops/fdtd/yee_magnetic_field_update_3d.py b/ops/fdtd/yee_magnetic_field_update_3d.py
+index 7a6a8cf..9b78004 100644
+--- a/ops/fdtd/yee_magnetic_field_update_3d.py
++++ b/ops/fdtd/yee_magnetic_field_update_3d.py
+@@ -70,11 +70,11 @@ def yee_magnetic_field_update_3d(e, h, mu, spacing, dt, *, backend=None, impleme
+             out[c] = h[c] - dt * curl / mu[c]
+         return out
+     threads = blocks[implementation]
+-    grid = ((e.size // 3 if implementation == "cuda_fused" else e.size) + threads - 1) // threads
++    grid = ((e.size // 3 if implementation == "cuda_fused192" else e.size) + threads - 1) // threads
+     if grid > 2**31-1:
+         raise ValueError('grid exceeds CUDA x limit')
+     out = xp.empty_like(h)
+     dimensions = tuple(np.int64(n) for n in e.shape[1:])
+-    kernel = _kernel('float' if scalar is np.float32 else 'double', '_fused' if implementation == 'cuda_fused' else '')
++    kernel = _kernel('float' if scalar is np.float32 else 'double', '_fused' if implementation == 'cuda_fused192' else '')
+     kernel((grid,), (threads,), (e,h,mu,out,*dimensions,*steps,dt))
+     return out
+diff --git a/registry/fdtd/yee_magnetic_field_update_3d.py b/registry/fdtd/yee_magnetic_field_update_3d.py
+index dacd7bd..579b463 100644
+--- a/registry/fdtd/yee_magnetic_field_update_3d.py
++++ b/registry/fdtd/yee_magnetic_field_update_3d.py
+@@ -1,8 +1,8 @@
+ from types import MappingProxyType
+ from ...ops.fdtd import yee_magnetic_field_update_3d as call
+ defaults = {'numpy': 'numpy_roll', 'cuda': 'cuda_b256'}
+-blocks = {'cuda_b256': 256, 'cuda_fused': 192}
+-_OPTIONS = {'numpy': MappingProxyType({'numpy_roll': 'periodic forward differences'}), 'cuda': MappingProxyType({'cuda_b256': 'one thread per component', 'cuda_fused': 'fuse three components per point'})}
++blocks = {'cuda_b256': 256, 'cuda_fused192': 192}
++_OPTIONS = {'numpy': MappingProxyType({'numpy_roll': 'periodic forward differences'}), 'cuda': MappingProxyType({'cuda_b256': 'one thread per component', 'cuda_fused192': 'fuse three components per point'})}
+ def implementations(backend):
+     if backend not in _OPTIONS:
+         raise ValueError('Unknown backend')

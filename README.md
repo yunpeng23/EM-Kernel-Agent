@@ -4,6 +4,8 @@
 
 首次安装请看[环境准备](#首次安装与环境检查)。环境已就绪可直接看[使用方式](#使用方式)，查阅规范或已有算子请看[文档与案例导航](#文档与案例导航)。
 
+第一次了解项目可先读[技术报告](docs/TECHNICAL_REPORT.md)，其中包含系统架构、数学模型、执行流程、三个算子案例和验收依据。
+
 ## 首次安装与环境检查
 
 首次使用或更换机器时，先安装工作区和算子库，确认 Python 能找到已注册算子。**只想起草任务书时可以跳过安装**，在已有仓库中启动编码助手即可。
@@ -87,6 +89,8 @@ NCU 性能诊断：<自动 / 必须 / 关闭>
 |---|---|---|
 | 开发 | `reports/develop/development-01.md` | 正确性、实际调用、首版性能和未验证项 |
 | 优化 | `reports/optimize/optimization-XX.md` | 推荐版本、具体改动、各负载相对基准的收益与退化、独立复测结果 |
+
+交付前助手按[文档生成与审核规则](docs/DELIVERY.md)检查模板、真实样本、源码和结论。切换模型后从交接清单和台账续跑。程序校验通过后，仍由你审核报告并决定是否采纳。
 
 ### 4. 决定是否发布
 
@@ -238,6 +242,7 @@ projects/fdfd/scalar_transverse_electric_2d/
 
 | 想了解什么 | 文档入口 |
 |---|---|
+| 了解项目设计与实测结论 | [项目技术报告](docs/TECHNICAL_REPORT.md) · [文档生成、交接与审核](docs/DELIVERY.md) |
 | 项目结构与职责 | [文档总览](docs/README.md) · [目录详解](docs/DIRECTORY.md) · [仓库与发布边界](docs/REPOSITORY.md) |
 | 怎么填写和确认任务 | [任务输入](docs/TASK_INPUT.md) · [参数优先级](docs/WORKFLOW.md#任务参数) · [默认值与执行配置](docs/RUNNING.md#预览任务默认值) |
 | 开发、优化分别怎么做 | [完整流程](docs/WORKFLOW.md) · [开发规范](docs/DEVELOPMENT.md) · [优化规范](docs/OPTIMIZATION.md) |
@@ -251,3 +256,4 @@ projects/fdfd/scalar_transverse_electric_2d/
 |---|---|---|
 | [FDFD 二维标量横电](projects/fdfd/scalar_transverse_electric_2d/README.md)在 RTX 4060 Ti 上验证了 21 个候选，均未通过联合验收，保留 `cuda_b256` | [开发报告](projects/fdfd/scalar_transverse_electric_2d/reports/develop/development-01.md) · [当前基准](projects/fdfd/scalar_transverse_electric_2d/baseline/README.md) | [瓶颈分析](projects/fdfd/scalar_transverse_electric_2d/analysis/optimization-analysis-01.md) · [第一批](projects/fdfd/scalar_transverse_electric_2d/reports/optimize/optimization-01.md) · [第二批](projects/fdfd/scalar_transverse_electric_2d/reports/optimize/optimization-02.md) · [第三批](projects/fdfd/scalar_transverse_electric_2d/reports/optimize/optimization-03.md) · [实测经验](knowledge/strategies/TE2D_RTX4060TI.md) |
 | [FDTD 三维 Yee 电场更新](projects/fdtd/yee_electric_field_update_3d/README.md)完成组合优化并发布 `cuda_opt20` | [开发报告](projects/fdtd/yee_electric_field_update_3d/reports/develop/development-01.md) · [当前基准](projects/fdtd/yee_electric_field_update_3d/baseline/README.md) | [基准分析](projects/fdtd/yee_electric_field_update_3d/analysis/optimization-analysis-01.md) · [优化交付报告](projects/fdtd/yee_electric_field_update_3d/reports/optimize/optimization-01.md) |
+| [FDTD 三维 Yee 磁场更新](projects/fdtd/yee_magnetic_field_update_3d/README.md)完成三分量融合并发布 `cuda_fused` | [开发报告](projects/fdtd/yee_magnetic_field_update_3d/reports/develop/development-01.md) · [当前基准](projects/fdtd/yee_magnetic_field_update_3d/baseline/README.md) | [优化交付](projects/fdtd/yee_magnetic_field_update_3d/reports/optimize/optimization-01.md) · [流程复盘](projects/fdtd/yee_magnetic_field_update_3d/reports/project-review-01.md) |

@@ -1,0 +1,15 @@
+diff --git a/registry/fdtd/yee_magnetic_field_update_3d.py b/registry/fdtd/yee_magnetic_field_update_3d.py
+index 92754d7..f9fcd3a 100644
+--- a/registry/fdtd/yee_magnetic_field_update_3d.py
++++ b/registry/fdtd/yee_magnetic_field_update_3d.py
+@@ -1,8 +1,8 @@
+ from types import MappingProxyType
+ from ...ops.fdtd import yee_magnetic_field_update_3d as call
+ defaults = {'numpy': 'numpy_roll', 'cuda': 'cuda_b256'}
+-blocks = {'cuda_b256': 256}
+-_OPTIONS = {'numpy': MappingProxyType({'numpy_roll': 'periodic forward differences'}), 'cuda': MappingProxyType({'cuda_b256': 'one thread per component'})}
++blocks = {'cuda_b256': 256, 'cuda_b384': 384}
++_OPTIONS = {'numpy': MappingProxyType({'numpy_roll': 'periodic forward differences'}), 'cuda': MappingProxyType({'cuda_b256': 'one thread per component', 'cuda_b384': '384 threads'})}
+ def implementations(backend):
+     if backend not in _OPTIONS:
+         raise ValueError('Unknown backend')

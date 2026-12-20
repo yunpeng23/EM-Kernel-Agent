@@ -1,5 +1,7 @@
 ﻿"""Read-only agent syntax and skill metadata audit; not operator validation."""
+import argparse
 import ast
+import sys
 import json
 from pathlib import Path
 import re
@@ -7,6 +9,21 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--delivery', type=Path, help='project containing a finished delivery')
+    parser.add_argument('--stage', choices=['development', 'optimization'])
+    parser.add_argument('--round', default='01')
+    args = parser.parse_args()
+    if args.delivery:
+        if not args.stage or not re.fullmatch('[0-9]{2,}', args.round):
+            parser.error('supply --stage and a valid --round')
+        sys.path.insert(0, str(ROOT))
+        from agent.documents import main as documents
+        state = args.delivery / 'reports' / f'{args.stage}-delivery-{args.round}.json'
+        if not state.exists() or json.loads(state.read_text())['status'] != 'ready':
+            parser.error('run documents finish first')
+        if documents(['check', '--stage', args.stage, '--project', str(args.delivery), '--round', args.round]):
+            parser.error('delivery evidence audit failed')
     syntax = 0
     if (ROOT / 'docs/checks').exists():
         raise ValueError('Archive execution evidence in project runs/, outside docs/')
@@ -28,7 +45,8 @@ def main():
         assert 0 < len(values['description']) < 1024
         skills += 1
     print(json.dumps(dict(python_files_parsed=syntax, skills_checked=skills,
-                         scope='layout, Python syntax and simple skill metadata; no GPU or source provenance validation'), indent=2))
+                         delivery_checked=bool(args.delivery),
+                         scope='layout, syntax, skills and optional delivery evidence; no GPU execution'), indent=2))
 
 if __name__ == '__main__':
     main()

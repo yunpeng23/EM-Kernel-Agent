@@ -33,3 +33,7 @@ $$
 ## 共用验证
 
 双精度 `rtol=atol=2e-12`，单精度 `3e-5`；独立循环、Fourier/常量、退化维度、不规则尾块；输出 shape/dtype/有限性/独立性与输入不变性。容差适用于内置受限规模；极长行、高动态范围、强相消和真实地球材料须另定误差预算，不能借放宽容差掩盖错误。
+
+## 三维 Yee 磁场单步更新（已发布）
+
+契约见 [开发任务书](../projects/fdtd/yee_magnetic_field_update_3d/development-task.md)，发布提交与源码见 [当前基准](../projects/fdtd/yee_magnetic_field_update_3d/baseline/README.md)。

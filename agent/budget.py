@@ -48,10 +48,11 @@ class Ledger:
         now = time.time()
         if mode == 'pause' and data['status'] == 'active':
             self.remaining()
-            data.update(status='paused', paused_at=now)
+            data.update(status='paused', paused_at=now, pause_reason=limits.get('reason', 'manual pause'))
         elif mode == 'resume' and data['status'] == 'paused':
             data['paused_seconds'] = data.get('paused_seconds', 0) + now - data.pop('paused_at')
             data['status'] = 'active'
+            data.pop('pause_reason', None)
         elif mode == 'extend' and limits:
             allowed = {'rounds', 'seconds', 'candidates', 'diagnostics'}
             if any(k not in allowed or type(v) is not int or v < data[k]
@@ -90,9 +91,11 @@ class Ledger:
                          diagnostics=self.data['diagnostics'] - (len(history) - len(tests)))
         counts = {action: sum(r['action'] == action for r in history)
                   for action in ('screen', 'parent', 'retest', 'diagnose')}
+        counts['unique_sources'] = len({r['source'] for r in tests if r.get('source')})
+        counts['untracked_sources'] = sum(not r.get('source') for r in tests)
         return dict(self.data, remaining=remaining, counts=counts)
 
-    def reserve(self, action, key, identity):
+    def reserve(self, action, key, identity, *, source=None, parent=None):
         current = json.loads(self.path.read_text()) if self.path.exists() else None
         if current != self.data or digest(self.task_path.read_text()) != self.task_hash:
             raise ValueError("campaign changed, reload state")
@@ -121,7 +124,7 @@ class Ledger:
                 if previous or (new and len(used) >= self.data['candidates']):
                     raise ValueError('duplicate or candidate budget exhausted')
         history.append(dict(action=action, key=key, identity=identity,
-                            started=time.time(), status='running'))
+                            source=source, parent=parent, started=time.time(), status='running'))
         self.save()
         return left
 

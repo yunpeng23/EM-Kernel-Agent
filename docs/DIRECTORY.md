@@ -112,3 +112,7 @@ projects/fdfd/scalar_transverse_electric_2d/
 ```
 
 `reference/source/` 提供调研材料。正式实验从 `baseline/source/` 加载可信参考和发布实现，从 `experiments/` 加载候选。运行记录保存实际路径和文件哈希，不复制源码。`check-XX` 和 `run-XX` 分别递增，编号与候选编号独立。
+
+## 交接与证据校验
+
+reports 下的 development-delivery-XX.json 或 optimization-delivery-XX.json 保存交接清单和摘要。样本仍只归 runs 管理。执行步骤见[交付指南](DELIVERY.md)。

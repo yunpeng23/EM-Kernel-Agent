@@ -40,3 +40,7 @@ description: 单 agent 电磁算子工作流的 kernel-develop 阶段。
 开发和优化分别维护一份任务书，原位修订并追加修订原因、确认依据和实际决定。默认只在任务书确认和最终交付审核时等待人工。确认后由当前 Agent 连续完成分析、实施、验证、评审、修复复验、知识检查和交付。用户指定分步、发生真实阻塞或需超出授权时才中断。讲解可选，发布按实际授权执行。
 
 简短请求按 workspace/templates/ 对应阶段提示词处理。起草时读取 workspace/defaults/ 对应 JSON，按 docs/WORKFLOW.md「任务参数」补全第 0 节确认表，集中列出未决问题。确认后按 docs/RUNNING.md 核对实际执行参数，遵守候选数量、组合与追加开关以及累计预算。已有确认值不随默认配置变化。
+
+## 交付约束
+
+按 [docs/DELIVERY.md](../../../docs/DELIVERY.md) 执行。切换模型先 documents status，恢复模板、证据和预算。初始化 development 骨架，绑定单版本测量。检查专用物理用例组非空、默认入口和显式路径。手工 GPU 检查用 gpu-check。

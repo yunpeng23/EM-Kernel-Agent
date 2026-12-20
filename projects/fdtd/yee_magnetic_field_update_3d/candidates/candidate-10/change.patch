@@ -1,0 +1,15 @@
+diff --git a/ops/fdtd/yee_magnetic_field_update_3d.py b/ops/fdtd/yee_magnetic_field_update_3d.py
+index 561a83a..dbda94e 100644
+--- a/ops/fdtd/yee_magnetic_field_update_3d.py
++++ b/ops/fdtd/yee_magnetic_field_update_3d.py
+@@ -81,8 +81,8 @@ def yee_magnetic_field_update_3d(e, h, mu, spacing, dt, *, backend=None, impleme
+         return out
+     kernel = _kernel(precision, '_xyzfused')
+     nx, ny, nz = e.shape[1:]
+-    if nx <= 65535 and (ny+3)//4 <= 65535:
+-        kernel(((nz+31)//32,(ny+3)//4,nx),(32,4,1),(e,h,mu,out,*dimensions,*steps,dt))
++    if nx <= 65535 and (ny+1)//2 <= 65535:
++        kernel(((nz+31)//32,(ny+1)//2,nx),(32,2,1),(e,h,mu,out,*dimensions,*steps,dt))
+     else:
+         _kernel('float' if scalar is np.float32 else 'double', '_fused')(((e.size//3+255)//256,),(256,),(e,h,mu,out,*dimensions,*steps,dt))
+     return out

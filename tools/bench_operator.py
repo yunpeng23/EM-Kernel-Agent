@@ -23,32 +23,34 @@ def profile_case(task, name, index, count, *, trace=None):
 
     if task['backend'] != 'cuda' or not 0 <= index < len(task['cases']) or not 1 <= count <= 100:
         raise ValueError('profiling requires CUDA, a valid zero-based case and 1..100 calls')
-    backend = Backend('cuda', task.get('device', 0))
-    backend.operator = task['operator']
-    options = {c.name: c for c in candidates(backend.operator, backend)}
-    if name not in options:
-        raise ValueError('unknown profiling implementation')
-    candidate = options[name]
-    case = make_case(backend.operator, task['cases'][index], task['dtype'],
-                     task['seed'] + index, task.get('parameters'))
-    print(name, check(candidate, case, backend), flush=True)
-    arrays = backend.prepare(case.arrays)
-    for _ in range(task['measurement']['warmup']):
-        candidate.run(arrays, case.params)
-    backend.sync()
-    cp = backend.xp
-    print(backend.environment(), 'stream', cp.cuda.get_current_stream().ptr, flush=True)
-    if trace is not None:
-        trace.begin_trace()
-    cp.cuda.nvtx.RangePush('op')
-    try:
-        for _ in range(count):
+    from agent.device_lock import gpu_lock
+    with gpu_lock('cuda', task.get('device', 0)):
+        backend = Backend('cuda', task.get('device', 0))
+        backend.operator = task['operator']
+        options = {c.name: c for c in candidates(backend.operator, backend)}
+        if name not in options:
+            raise ValueError('unknown profiling implementation')
+        candidate = options[name]
+        case = make_case(backend.operator, task['cases'][index], task['dtype'],
+                         task['seed'] + index, task.get('parameters'))
+        print(name, check(candidate, case, backend), flush=True)
+        arrays = backend.prepare(case.arrays)
+        for _ in range(task['measurement']['warmup']):
             candidate.run(arrays, case.params)
         backend.sync()
-    finally:
-        cp.cuda.nvtx.RangePop()
+        cp = backend.xp
+        print(backend.environment(), 'stream', cp.cuda.get_current_stream().ptr, flush=True)
         if trace is not None:
-            trace.end_trace()
+            trace.begin_trace()
+        cp.cuda.nvtx.RangePush('op')
+        try:
+            for _ in range(count):
+                candidate.run(arrays, case.params)
+            backend.sync()
+        finally:
+            cp.cuda.nvtx.RangePop()
+            if trace is not None:
+                trace.end_trace()
 
 
 def main(operator=None, argv=None):

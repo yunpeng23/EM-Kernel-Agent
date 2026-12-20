@@ -1,0 +1,53 @@
+# 磁场候选索引
+
+01–20 为初始编号。实验依据已有数据重新排序，07–10 改为分派布局，17 用 y 方向展开。21 起为追加方向。修订号标记重测和直接对照，不代表新机制。
+
+- [01 分量核线程块 128](candidate-01/README.md) · 末次未过门槛
+- [02 分量核线程块 512](candidate-02/README.md) · 末次未过门槛
+- [03 分量核线程块 64](candidate-03/README.md) · 末次未过门槛
+- [04 每分量线程复用坐标分解](candidate-04/README.md) · 末次未过门槛
+- [05 单线程更新三分量，复用中心 E](candidate-05/README.md) · 末次未过门槛
+- [06 融合后用 32×4 线程块映射三维坐标](candidate-06/README.md) · 末次未过门槛，分派缺陷
+- [07 混合分派三维块 32×8](candidate-07/README.md) · 仅初测，分派缺陷
+- [08 混合分派三维块 16×8](candidate-08/README.md) · 仅初测，分派缺陷
+- [09 混合分派三维块 64×2](candidate-09/README.md) · 仅初测，分派缺陷
+- [10 混合分派三维块 32×2](candidate-10/README.md) · 仅初测，分派缺陷
+- [11 以线性偏移判断 x 轴回绕](candidate-11/README.md) · 末次未过门槛
+- [12 幂二轴掩码与通用取模分派](candidate-12/README.md) · 双测通过
+- [13 沿 x 展开两点更新](candidate-13/README.md) · 双测通过
+- [14 沿 z 展开两点更新](candidate-14/README.md) · 双测通过
+- [15 中心 E 使用 __ldg](candidate-15/README.md) · 末次未过门槛
+- [16 融合核寄存器上限 48](candidate-16/README.md) · 双测通过
+- [17 沿 y 展开两点更新](candidate-17/README.md) · 双测通过
+- [18 间距倒数乘法](candidate-18/README.md) · 末次未过门槛
+- [19 融合后共享线性索引分解](candidate-19/README.md) · 复测受干扰，排除
+- [20 融合核线程块 128](candidate-20/README.md) · 复测受干扰，排除
+- [20-r02 融合核线程块 128，同源码重测](candidate-20-r02/README.md) · 末次未过门槛
+- [20-r03 融合核线程块 128，区分实现 ID 做对照](candidate-20-r03/README.md) · 仅归因对照
+- [21 融合核线程块 64](candidate-21/README.md) · 仅初测
+- [22 融合核线程块 512](candidate-22/README.md) · 仅初测
+- [23 分量核线程块 96](candidate-23/README.md) · 末次未过门槛
+- [24 分量核线程块 192](candidate-24/README.md) · 末次未过门槛
+- [25 分量核线程块 320](candidate-25/README.md) · 末次未过门槛
+- [26 分量核线程块 384](candidate-26/README.md) · 末次未过门槛
+- [27 分量核线程块 768](candidate-27/README.md) · 末次未过门槛
+- [28 分量核线程块 1024](candidate-28/README.md) · 末次未过门槛
+- [29 融合核线程块 96](candidate-29/README.md) · 双测通过
+- [30 融合核线程块 192](candidate-30/README.md) · 双测通过
+- [30-r02 融合核线程块 192，区分实现 ID 做对照](candidate-30-r02/README.md) · 仅归因对照
+- [31 融合核线程块 320](candidate-31/README.md) · 仅初测
+- [32 融合核线程块 384](candidate-32/README.md) · 双测通过
+- [32-r02 融合核线程块 384，区分实现 ID 做对照](candidate-32-r02/README.md) · 仅归因对照
+- [33 小网格原核，大网格三维融合](candidate-33/README.md) · 双测通过，分派缺陷
+- [34 混合分派三维块 16×4](candidate-34/README.md) · 未测，继承旧核分派缺陷
+- [35 混合分派三维块 64×4](candidate-35/README.md) · 未测，继承旧核分派缺陷
+- [36 混合分派三维块 128×1](candidate-36/README.md) · 未测，继承旧核分派缺陷
+- [37 混合分派三维块 32×1](candidate-37/README.md) · 未测，继承旧核分派缺陷
+- [38 混合分派三维块 8×16](candidate-38/README.md) · 未测，继承旧核分派缺陷
+- [39 混合分派三维块 16×16](candidate-39/README.md) · 未测，继承旧核分派缺陷
+- [40 混合分派三维块 32×16](candidate-40/README.md) · 未测，继承旧核分派缺陷
+- [41 混合分派三维块 64×8](candidate-41/README.md) · 未测，继承旧核分派缺陷
+- [42 混合映射修正显式旧核分派](candidate-42/README.md) · 双测通过
+- [43 小网格原核，大网格线性融合](candidate-43/README.md) · 双测通过
+
+- [44 评审追加组合](candidate-44/README.md) · 小档退化超限，未采纳。

@@ -1,0 +1,35 @@
+diff --git a/ops/fdtd/yee_magnetic_field_update_3d.py b/ops/fdtd/yee_magnetic_field_update_3d.py
+index 561a83a..eeec03f 100644
+--- a/ops/fdtd/yee_magnetic_field_update_3d.py
++++ b/ops/fdtd/yee_magnetic_field_update_3d.py
+@@ -70,13 +70,13 @@ def yee_magnetic_field_update_3d(e, h, mu, spacing, dt, *, backend=None, impleme
+             out[c] = h[c] - dt * curl / mu[c]
+         return out
+     threads = blocks[implementation]
+-    grid = ((e.size // 3 if implementation == "cuda_hybrid" else e.size) + threads - 1) // threads
++    grid = ((e.size // 3 if implementation == "cuda_m42" else e.size) + threads - 1) // threads
+     if grid > 2**31-1:
+         raise ValueError('grid exceeds CUDA x limit')
+     out = xp.empty_like(h)
+     dimensions = tuple(np.int64(n) for n in e.shape[1:])
+     precision = 'float' if scalar is np.float32 else 'double'
+-    if e.size // 3 <= 64**3:
++    if implementation == 'cuda_b256' or e.size // 3 <= 64**3:
+         _kernel(precision)(((e.size+255)//256,),(256,),(e,h,mu,out,*dimensions,*steps,dt))
+         return out
+     kernel = _kernel(precision, '_xyzfused')
+diff --git a/registry/fdtd/yee_magnetic_field_update_3d.py b/registry/fdtd/yee_magnetic_field_update_3d.py
+index 6a8c753..54dfcc6 100644
+--- a/registry/fdtd/yee_magnetic_field_update_3d.py
++++ b/registry/fdtd/yee_magnetic_field_update_3d.py
+@@ -1,8 +1,8 @@
+ from types import MappingProxyType
+ from ...ops.fdtd import yee_magnetic_field_update_3d as call
+ defaults = {'numpy': 'numpy_roll', 'cuda': 'cuda_b256'}
+-blocks = {'cuda_b256': 256, 'cuda_hybrid': 128}
+-_OPTIONS = {'numpy': MappingProxyType({'numpy_roll': 'periodic forward differences'}), 'cuda': MappingProxyType({'cuda_b256': 'one thread per component', 'cuda_hybrid': 'fuse three components per point'})}
++blocks = {'cuda_b256': 256, 'cuda_m42': 128}
++_OPTIONS = {'numpy': MappingProxyType({'numpy_roll': 'periodic forward differences'}), 'cuda': MappingProxyType({'cuda_b256': 'one thread per component', 'cuda_m42': 'fuse three components per point'})}
+ def implementations(backend):
+     if backend not in _OPTIONS:
+         raise ValueError('Unknown backend')

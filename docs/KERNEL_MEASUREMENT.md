@@ -153,3 +153,7 @@ done
 短采样仅用于确定正式重复次数和 batch。任务书预先固定噪声容限、复测和决选规则。跨批次改变采样量时按批次列示，保留修改依据。
 
 配对输出逐规格保存 baseline_relative_iqr 与 candidate_relative_iqr（四分位距除以中位数）及 paired_time_change（配对时间变化率，正值表示变慢）。历史记录可从原始样本复算。
+
+## 交接与证据校验
+
+手工 CUDA 测量前使用 gpu-check 按物理设备互斥。已带锁的正式入口直接执行。排查其他用户和 Windows 侧负载。执行步骤见[交付指南](DELIVERY.md)。

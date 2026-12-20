@@ -1,0 +1,75 @@
+"""Reference comparisons and independent discrete-physics checks."""
+import hashlib
+import numpy as np
+from emkernels.test.fdfd.test_scalar_transverse_electric_2d import cpu_reference as te2d
+from emkernels.registry.candidates import TE, YEE, MAG, canonical
+from emkernels.test.fdtd.test_yee_electric_field_update_3d import cpu_reference as yee_reference, physical_checks
+from emkernels.test.fdtd.test_yee_magnetic_field_update_3d import cpu_reference as magnetic_reference
+from emkernels.workloads import make_case, validation_cases
+
+
+def fingerprint(arrays, backend):
+    return {k: hashlib.sha256(backend.to_host(v).tobytes()).hexdigest() for k, v in arrays.items()}
+
+
+def check(candidate, case, backend, expected=None):
+    if canonical(backend.operator) == YEE:
+        if (not all(np.isfinite(a).all() for a in case.arrays.values())
+                or np.min(case.arrays['epsilon']) <= 0 or np.min(case.arrays['sigma']) < 0):
+            raise ValueError('invalid field or material samples')
+    if canonical(backend.operator) == MAG and (not all(np.isfinite(a).all() for a in case.arrays.values()) or np.min(case.arrays["mu"]) <= 0):
+        raise ValueError("invalid field or material samples")
+    arrays = backend.prepare(case.arrays)
+    before = fingerprint(arrays, backend)
+    if expected is None:
+        expected = resolve(backend.operator)(case.arrays, case.params)
+    out = candidate.run(arrays, case.params)
+    backend.sync()
+    actual = backend.to_host(out)
+    if fingerprint(arrays, backend) != before:
+        raise ValueError('candidate mutated its inputs')
+    for array in arrays.values():
+        if backend.xp.may_share_memory(out, array):
+            raise ValueError('output aliases input')
+    if actual.shape != expected.shape or actual.dtype != expected.dtype or not np.isfinite(actual).all():
+        raise ValueError('output shape, dtype or finiteness violated')
+    low = actual.dtype in (np.dtype('float32'), np.dtype('complex64'))
+    rtol, atol = (3e-5, 3e-5) if low else (2e-12, 2e-12)
+    np.testing.assert_allclose(actual, expected, rtol=rtol, atol=atol)
+    return dict(case=case.name, passed=True, max_abs_error=float(np.max(np.abs(actual - expected), initial=0)),
+                rtol=rtol, atol=atol)
+
+
+def physical_cases(operator):
+    if canonical(operator) == YEE:
+        yield from physical_checks()
+    elif canonical(operator) == TE:
+        for mode in ((0, 0), (2, 3), (4, 5)):
+            case = make_case(operator, (8, 10), 'complex128', 801)
+            i, k = np.indices((8, 10))
+            case.arrays['u'][:] = np.exp(2j * np.pi * (mode[0] * i / 8 + mode[1] * k / 10))
+            case.arrays['sigma'][:] = 0.25
+            case.arrays['epsilon'][:] = 2
+            p = case.params
+            eigen = 4 * (np.sin(np.pi * mode[0] / 8)**2 / p['spacing'][0]**2 +
+                         np.sin(np.pi * mode[1] / 10)**2 / p['spacing'][1]**2)
+            mass = 1j * p['omega'] * p['mu'] * 0.25 - p['omega']**2 * p['mu'] * 2
+            case.name = 'discrete-Fourier-' + str(mode)
+            yield case, (eigen + mass) * case.arrays['u']
+
+
+def validate(candidate, operator, backend):
+    backend.operator = operator
+    results = [check(candidate, case, backend) for case in validation_cases(operator)]
+    results.extend(check(candidate, case, backend, expected) for case, expected in physical_cases(operator))
+    return results
+
+
+def resolve(operator):
+    if canonical(operator) == MAG:
+        return lambda arrays, params: magnetic_reference(arrays["e"], arrays["h"], arrays["mu"], params["spacing"], params["dt"])
+    if canonical(operator) == YEE:
+        return yee_reference
+    if canonical(operator) != TE:
+        raise ValueError('unknown operator: ' + operator)
+    return te2d

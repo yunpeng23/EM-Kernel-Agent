@@ -1,0 +1,87 @@
+diff --git a/ops/fdtd/yee_magnetic_field_update_3d.py b/ops/fdtd/yee_magnetic_field_update_3d.py
+index 7a6a8cf..fd7a329 100644
+--- a/ops/fdtd/yee_magnetic_field_update_3d.py
++++ b/ops/fdtd/yee_magnetic_field_update_3d.py
+@@ -1,4 +1,4 @@
+-"""One periodic, source-free Yee electric update on resident SoA arrays."""
++"""One periodic, source-free Yee magnetic update on resident SoA arrays."""
+ from functools import lru_cache
+ from numbers import Real
+ from pathlib import Path
+@@ -69,6 +69,19 @@ def yee_magnetic_field_update_3d(e, h, mu, spacing, dt, *, backend=None, impleme
+             curl -= (np.roll(e[b],-1,axis=d)-e[b])/steps[d]
+             out[c] = h[c] - dt * curl / mu[c]
+         return out
++    if implementation == 'cuda_pair':
++        nx, ny, nz = e.shape[1:]
++        grid3 = ((nz + 31) // 32, (ny + 3) // 4, (nx + 1) // 2)
++        # Avoid overflow and subnormal reciprocals. Preserve general grid support.
++        if (grid3[0] <= 2**31 - 1 and max(grid3[1:]) <= 65535
++                and all(1e-37 <= float(v) <= 1e37 for v in steps)):
++            inv = tuple(scalar(1.0 / float(v)) for v in steps)
++            dimensions = tuple(np.int64(n) for n in (nx, ny, nz))
++            out = xp.empty_like(h)
++            kernel = _kernel('float' if scalar is np.float32 else 'double', '_pair')
++            kernel(grid3, (32, 4, 1), (e, h, mu, out, *dimensions, *inv, dt))
++            return out
++        implementation = 'cuda_fused'
+     threads = blocks[implementation]
+     grid = ((e.size // 3 if implementation == "cuda_fused" else e.size) + threads - 1) // threads
+     if grid > 2**31-1:
+diff --git a/registry/fdtd/yee_magnetic_field_update_3d.py b/registry/fdtd/yee_magnetic_field_update_3d.py
+index 7113caa..35f0e39 100644
+--- a/registry/fdtd/yee_magnetic_field_update_3d.py
++++ b/registry/fdtd/yee_magnetic_field_update_3d.py
+@@ -1,8 +1,8 @@
+ from types import MappingProxyType
+ from ...ops.fdtd import yee_magnetic_field_update_3d as call
+ defaults = {'numpy': 'numpy_roll', 'cuda': 'cuda_b256'}
+-blocks = {'cuda_b256': 256, 'cuda_fused': 384}
+-_OPTIONS = {'numpy': MappingProxyType({'numpy_roll': 'periodic forward differences'}), 'cuda': MappingProxyType({'cuda_b256': 'one thread per component', 'cuda_fused': 'fuse three components per point'})}
++blocks = {'cuda_b256': 256, 'cuda_fused': 384, 'cuda_pair': 128}
++_OPTIONS = {'numpy': MappingProxyType({'numpy_roll': 'periodic forward differences'}), 'cuda': MappingProxyType({'cuda_pair': 'two x planes per thread, reciprocal spacing', 'cuda_b256': 'one thread per component', 'cuda_fused': 'fuse three components per point'})}
+ def implementations(backend):
+     if backend not in _OPTIONS:
+         raise ValueError('Unknown backend')
+diff --git b/src/fdtd/yee_magnetic_field_update_3d_pair.cu b/src/fdtd/yee_magnetic_field_update_3d_pair.cu
+new file mode 100644
+index 0000000..4c4958f
+--- /dev/null
++++ b/src/fdtd/yee_magnetic_field_update_3d_pair.cu
+@@ -0,0 +1,36 @@
++using Real = REAL_TYPE;
++using Index = long long;
++
++// Adjacent lanes follow z. Carry Ey and Ez across two consecutive x planes.
++extern "C" __global__ void yee_magnetic_field_update_3d(
++    const Real* e, const Real* h, const Real* mu, Real* __restrict__ out,
++    Index nx, Index ny, Index nz, Real rx, Real ry, Real rz, Real dt) {
++    const Index z = Index(blockIdx.x) * blockDim.x + threadIdx.x;
++    const Index y = Index(blockIdx.y) * blockDim.y + threadIdx.y;
++    const Index x0 = Index(blockIdx.z) * 2;
++    if (z >= nz || y >= ny) return;
++
++    const Index plane = ny * nz, n = nx * plane;
++    const Index dy = y + 1 == ny ? nz - plane : nz;
++    const Index dz = z + 1 == nz ? 1 - nz : 1;
++    const Real *ex = e, *ey = e + n, *ez = e + 2 * n;
++    Index q = x0 * plane + y * nz + z;
++    Real ey0 = ey[q], ez0 = ez[q];
++    #pragma unroll
++    for (int j = 0; j < 2; ++j, q += plane) {
++        if (x0 + j >= nx) break;
++        const Index next = x0 + j + 1 == nx ? q - (n - plane) : q + plane;
++        const Real ey1 = ey[next], ez1 = ez[next], ex0 = ex[q];
++        const Real cx = (ez[q + dy] - ez0) * ry - (ey[q + dz] - ey0) * rz;
++        const Real cy = (ex[q + dz] - ex0) * rz - (ez1 - ez0) * rx;
++        const Real cz = (ey1 - ey0) * rx - (ex[q + dy] - ex0) * ry;
++        const Real hx = h[q] - dt * cx / mu[q];
++        const Real hy = h[q + n] - dt * cy / mu[q + n];
++        const Real hz = h[q + 2*n] - dt * cz / mu[q + 2*n];
++        out[q] = hx;
++        out[q + n] = hy;
++        out[q + 2*n] = hz;
++        ey0 = ey1;
++        ez0 = ez1;
++    }
++}

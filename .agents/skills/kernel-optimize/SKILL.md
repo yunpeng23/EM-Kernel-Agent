@@ -48,3 +48,7 @@ description: 单 agent 电磁算子工作流的 kernel-optimize 阶段。
 最优版本须对照冻结版说明瓶颈、关键代码与补丁、线程映射、访存与数据复用、理论工作量变化、实测反证和回退。按规格展示 event、host、核时间、配对收益与波动。区分固定算法字节、当前实现源码逻辑字节及硬件实测 DRAM 字节，分别计算带宽和强度，标明分母、来源及缺项。
 
 简短请求按 workspace/templates/ 对应阶段提示词处理。起草时读取 workspace/defaults/ 对应 JSON，按 docs/WORKFLOW.md「任务参数」补全第 0 节确认表，集中列出未决问题。确认后按 docs/RUNNING.md 核对实际执行参数，遵守候选数量、组合与追加开关以及累计预算。已有确认值不随默认配置变化。
+
+## 交付约束
+
+按 [docs/DELIVERY.md](../../../docs/DELIVERY.md) 执行。切换模型先 documents status，恢复模板、证据和预算。先 bind 候选和直接父版，再关联初测、复测、父版证据。不同实验身份分开记录。手工 GPU 检查用 gpu-check。
